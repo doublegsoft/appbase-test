@@ -1,0 +1,683 @@
+@module(name='cbs', text='customer care and billing system')
+
+// ==========================================
+// 1. 客户账户
+// ==========================================
+@entity
+@persistence(name='tn_cbs_acct')
+@name(label='客户账户', singular='account', plural='accounts')
+account<
+
+  @persistence(name='acctid')
+  @name(label='账户标识')
+  id!!: id,
+
+  @persistence(name='acctno')
+  @name(label='账户编号')
+  account_no!+: string(32),
+
+  @persistence(name='custnm')
+  @name(label='客户名称')
+  customer_name: string(100),
+
+  @persistence(name='accttyp')
+  @name(label='账户类型')
+  type: enum[
+    01:RESIDENTIAL('居民账户'),
+    02:COMMERCIAL('商业账户'),
+    03:INDUSTRIAL('工业账户')
+  ],
+
+  @persistence(name='billcyc')
+  @name(label='出账周期')
+  bill_cycle: enum[
+    M1:MONTHLY_01('每月1日'),
+    M5:MONTHLY_15('每月15日'),
+    ME:MONTH_END('月末出账')
+  ],
+
+  @persistence(name='curr')
+  @name(label='币种')
+  currency: string(3),
+
+  @persistence(name='currbal')
+  @name(label='当前欠费余额')
+  current_balance: number(18, 2),
+
+  @persistence(name='sts')
+  @name(label='账户状态')
+  status: enum[
+    01:ACTIVE('正常'),
+    02:SUSPENDED('挂起/停机'),
+    03:CLOSED('销户')
+  ],
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime,
+
+  @name(label='服务交付集合', singular='service_detail')
+  service_details: &svc_dtl(account)[],
+
+  @name(label='账单集合', singular='bill')
+  bills: &bill(account)[]
+>
+
+// ==========================================
+// 2. 用能地点 / 房产
+// ==========================================
+@entity
+@persistence(name='tn_cbs_prem')
+@name(label='用能地点', singular='premise', plural='premises')
+premise<
+
+  @persistence(name='premid')
+  @name(label='地点标识')
+  id!!: id,
+
+  @persistence(name='premno')
+  @name(label='地点编号')
+  premise_no!+: string(32),
+
+  @persistence(name='premtyp')
+  @name(label='地点类型')
+  type: enum[
+    01:APARTMENT('住宅公寓'),
+    02:VILLA('独栋住宅'),
+    03:SHOP('商业铺面'),
+    04:FACTORY('工业厂房')
+  ],
+
+  @persistence(name='addr')
+  @name(label='详细地址')
+  address_line: string(255),
+
+  @persistence(name='city')
+  @name(label='城市')
+  city: string(64),
+
+  @persistence(name='postcd')
+  @name(label='邮政编码')
+  postal_code: string(16),
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime,
+
+  @name(label='服务交付集合', singular='service_detail')
+  service_details: &svc_dtl(premise)[]
+>
+
+// ==========================================
+// 3. 服务交付 / 服务协议
+// ==========================================
+@entity
+@persistence(name='tn_cbs_svcdtl')
+@name(label='服务交付', singular='svc_dtl', plural='svc_dtls')
+svc_dtl<
+
+  @persistence(name='svcdtlid')
+  @name(label='服务交付标识')
+  id!!: id,
+
+  @persistence(name='svcno')
+  @name(label='服务协议编号')
+  service_no!+: string(32),
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!: &account(id),
+
+  @persistence(name='premid')
+  @name(label='服务地点')
+  premise!: &premise(id),
+
+  @persistence(name='svctyp')
+  @name(label='服务类型')
+  service_type: enum[
+    EL:ELECTRICITY('电力'),
+    WT:WATER('自来水'),
+    GS:GAS('燃气'),
+    HT:HEATING('供暖')
+  ],
+
+  @persistence(name='ratecd')
+  @name(label='费率套餐编码')
+  rate_plan_code: string(32),
+
+  @persistence(name='mtrno')
+  @name(label='表计编号')
+  meter_no: string(32),
+
+  @persistence(name='sts')
+  @name(label='服务状态')
+  status: enum[
+    01:PENDING('待开通'),
+    02:ACTIVE('服务中'),
+    03:STOPPED('已停用'),
+    04:CLOSED('已销户')
+  ],
+
+  @persistence(name='strtdt')
+  @name(label='生效日期')
+  start_date: date,
+
+  @persistence(name='enddt')
+  @name(label='终止日期')
+  end_date: date,
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime,
+
+  @name(label='历史账单余额快照', singular='bill_balance')
+  bill_balances: &bill_sd_bal(svc_dtl)[]
+>
+
+// ==========================================
+// 4. 账单主表
+// ==========================================
+@entity
+@persistence(name='tn_cbs_bill')
+@name(label='账单', singular='bill', plural='bills')
+bill<
+
+  @persistence(name='billid')
+  @name(label='账单标识')
+  id!!: id,
+
+  @persistence(name='billno')
+  @name(label='账单编号')
+  bill_no!+: string(32),
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!!: &account(id),
+
+  @persistence(name='billdt')
+  @name(label='出账日期')
+  bill_date: date,
+
+  @persistence(name='duedt')
+  @name(label='到期缴费日')
+  due_date: date,
+
+  @persistence(name='prdstrt')
+  @name(label='计费周期起日')
+  period_start: date,
+
+  @persistence(name='prdend')
+  @name(label='计费周期止日')
+  period_end: date,
+
+  @persistence(name='prevbal')
+  @name(label='上期结转余额')
+  previous_balance: number(18, 2),
+
+  @persistence(name='curramt')
+  @name(label='本期新增净额')
+  current_amount: number(18, 2),
+
+  @persistence(name='totdue')
+  @name(label='本期应缴总额')
+  total_due: number(18, 2),
+
+  @persistence(name='sts')
+  @name(label='账单状态')
+  status: enum[
+    01:PENDING('生成中'),
+    02:COMPLETE('已出账'),
+    03:CANCELLED('已作废')
+  ],
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime,
+
+  @name(label='账单明细集合', singular='item')
+  items: &bitem(bill)[],
+
+  @name(label='服务余额快照集合', singular='sd_balance')
+  sd_balances: &bill_sd_bal(bill)[]
+>
+
+// ==========================================
+// 5. 账单明细（按服务/费用段汇总）
+// ==========================================
+@entity
+@persistence(name='tn_cbs_bitem')
+@name(label='账单明细', singular='bitem', plural='bitems')
+bitem<
+
+  @persistence(name='bitemid')
+  @name(label='账单明细标识')
+  id!!: id,
+
+  @persistence(name='billid')
+  @name(label='所属账单')
+  bill!!: &bill(id),
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!!: &account(id),
+
+  @persistence(name='svcdtlid')
+  @name(label='关联服务交付')
+  svc_dtl: &svc_dtl(id),
+
+  @persistence(name='itemtyp')
+  @name(label='明细类型')
+  item_type: enum[
+    01:USAGE_CHARGE('用量计费'),
+    02:FIXED_CHARGE('固定月租'),
+    03:TAX('税费'),
+    04:MINIMUM_CHARGE('保底费用')
+  ],
+
+  @persistence(name='usgqty')
+  @name(label='总计费数量')
+  usage_quantity: number(18, 4),
+
+  @persistence(name='unitprc')
+  @name(label='参考单价')
+  unit_price: number(18, 4),
+
+  @persistence(name='amt')
+  @name(label='明细汇总金额')
+  amount: number(18, 2),
+
+  @persistence(name='clcstrt')
+  @name(label='计费起日')
+  calc_start: date,
+
+  @persistence(name='clcend')
+  @name(label='计费止日')
+  calc_end: date,
+
+  @persistence(name='descr')
+  @name(label='明细描述')
+  description: string(255),
+
+  @persistence(name='sts')
+  @name(label='明细状态')
+  status: enum[
+    01:FREE('试算'),
+    02:FROZEN('已冻结'),
+    03:CANCELLED('已冲销')
+  ],
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime,
+
+  @name(label='计费计算明细集合', singular='calc')
+  calcs: &bitem_calc(bitem)[]
+>
+
+// ==========================================
+// 6. 账单计算明细（记录具体费率组件、阶梯与算费过程）
+// ==========================================
+@entity
+@persistence(name='tn_cbs_bitemcalc')
+@name(label='账单计算明细', singular='bitem_calc', plural='bitem_calcs')
+bitem_calc<
+
+  @persistence(name='bitemcalcid')
+  @name(label='计算明细标识')
+  id!!: id,
+
+  @persistence(name='bitemid')
+  @name(label='所属账单明细')
+  bitem!!: &bitem(id),
+
+  @persistence(name='billid')
+  @name(label='所属账单')
+  bill!!: &bill(id),
+
+  @persistence(name='seqno')
+  @name(label='计算顺序号')
+  seq_no: integer,
+
+  @persistence(name='ratecd')
+  @name(label='费率套餐编码')
+  rate_plan_code: string(32),
+
+  @persistence(name='rcmpcd')
+  @name(label='费率计算项编码')
+  rate_comp_code: string(32),
+
+  @persistence(name='clctyp')
+  @name(label='计算项类型')
+  calc_type: enum[
+    01:USAGE('用量阶梯计费'),
+    02:FIXED('固定费用'),
+    03:TAX('税费计算'),
+    04:DISCOUNT('折扣减免'),
+    05:MIN_CHARGE('保底补差')
+  ],
+
+  @persistence(name='clcbas')
+  @name(label='计费基准')
+  calc_basis: enum[
+    01:QUANTITY('按用量'),
+    02:DAYS('按天数'),
+    03:PERCENTAGE('按比例/税率'),
+    04:FLAT('固定金额')
+  ],
+
+  @persistence(name='clcqty')
+  @name(label='计费基数/分段用量')
+  calc_quantity: number(18, 4),
+
+  @persistence(name='uom')
+  @name(label='计量单位')
+  unit_of_measure: string(16),
+
+  @persistence(name='unitprc')
+  @name(label='执行单价/费率')
+  unit_price: number(18, 6),
+
+  @persistence(name='clcamt')
+  @name(label='计算金额')
+  calc_amount: number(18, 2),
+
+  @persistence(name='clcstrt')
+  @name(label='费率生效起日')
+  calc_start: date,
+
+  @persistence(name='clcend')
+  @name(label='费率生效止日')
+  calc_end: date,
+
+  @persistence(name='glacctcd')
+  @name(label='入账会计科目')
+  gl_acct_code: string(32),
+
+  @persistence(name='fmlsnap')
+  @name(label='算费公式快照')
+  formula_snapshot: string(500),
+
+  @persistence(name='descr')
+  @name(label='计算项描述')
+  description: string(255),
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime
+>
+
+// ==========================================
+// 7. 账单服务余额快照（按 bill + svc_dtl 维度固化）
+// ==========================================
+@entity
+@persistence(name='tn_cbs_billsdbal')
+@name(label='账单服务余额快照', singular='bill_sd_bal', plural='bill_sd_bals')
+bill_sd_bal<
+
+  @persistence(name='billsdbalid')
+  @name(label='余额快照标识')
+  id!!: id,
+
+  @persistence(name='billid')
+  @name(label='所属账单')
+  bill!!: &bill(id),
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!!: &account(id),
+
+  @persistence(name='svcdtlid')
+  @name(label='所属服务交付')
+  svc_dtl!!: &svc_dtl(id),
+
+  @persistence(name='prevbal')
+  @name(label='期初结转余额')
+  previous_balance: number(18, 2),
+
+  @persistence(name='chgamt')
+  @name(label='本期计费金额')
+  charge_amount: number(18, 2),
+
+  @persistence(name='adjamt')
+  @name(label='本期调账净额(+增欠费, -减欠费)')
+  adj_amount: number(18, 2),
+
+  @persistence(name='payamt')
+  @name(label='本期缴费冲减额(负值)')
+  pay_amount: number(18, 2),
+
+  @persistence(name='clsbal')
+  @name(label='期末余额快照')
+  closing_balance: number(18, 2),
+
+  @persistence(name='sts')
+  @name(label='快照状态')
+  status: enum[
+    01:FREE('试算'),
+    02:FROZEN('已冻结'),
+    03:CANCELLED('已作废')
+  ],
+
+  @persistence(name='snptm')
+  @name(label='快照生成时间')
+  snapshot_time: datetime
+>
+
+// ==========================================
+// 8. 账务调整
+// ==========================================
+@entity
+@persistence(name='tn_cbs_adj')
+@name(label='账务调整', singular='adj', plural='adjs')
+adj<
+
+  @persistence(name='adjid')
+  @name(label='调账标识')
+  id!!: id,
+
+  @persistence(name='adjno')
+  @name(label='调账单号')
+  adj_no!+: string(32),
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!!: &account(id),
+
+  @persistence(name='svcdtlid')
+  @name(label='关联服务交付')
+  svc_dtl: &svc_dtl(id),
+
+  @persistence(name='adjtyp')
+  @name(label='调账类型')
+  adj_type: enum[
+    LF:LATE_FEE('违约金'),
+    CW:CREDIT_WAIVE('费用减免'),
+    WO:WRITE_OFF('坏账核销'),
+    DP:DEPOSIT('押金调整'),
+    CR:CORRECTION('差错调整')
+  ],
+
+  @persistence(name='amt')
+  @name(label='调账金额(+增欠费, -减欠费)')
+  amount: number(18, 2),
+
+  @persistence(name='rsncd')
+  @name(label='调账原因码')
+  reason_code: string(32),
+
+  @persistence(name='cmts')
+  @name(label='调账备注')
+  comments: string(400),
+
+  @persistence(name='adjdt')
+  @name(label='调账生效日期')
+  adj_date: date,
+
+  @persistence(name='sts')
+  @name(label='调账状态')
+  status: enum[
+    01:FREE('待审核'),
+    02:FROZEN('已入账'),
+    03:CANCELLED('已冲销')
+  ],
+
+  @persistence(name='crtby')
+  @name(label='操作人')
+  created_by: string(100),
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime
+>
+
+// ==========================================
+// 9. 客户缴费
+// ==========================================
+@entity
+@persistence(name='tn_cbs_pay')
+@name(label='客户缴费', singular='pay', plural='pays')
+pay<
+
+  @persistence(name='payid')
+  @name(label='缴费标识')
+  id!!: id,
+
+  @persistence(name='payno')
+  @name(label='缴费流水号')
+  pay_no!+: string(32),
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!!: &account(id),
+
+  @persistence(name='billid')
+  @name(label='核销账单')
+  bill: &bill(id),
+
+  @persistence(name='payamt')
+  @name(label='实付金额')
+  pay_amount: number(18, 2),
+
+  @persistence(name='paymthd')
+  @name(label='支付方式')
+  pay_method: enum[
+    AP:ALIPAY('支付宝'),
+    WC:WECHAT('微信支付'),
+    BK:BANK_TRANSFER('银行转账'),
+    AD:AUTO_DEBIT('银行代扣'),
+    CS:CASH('现金')
+  ],
+
+  @persistence(name='extref')
+  @name(label='外部渠道流水号')
+  ext_txn_ref: string(64),
+
+  @persistence(name='paytm')
+  @name(label='付款时间')
+  pay_time: datetime,
+
+  @persistence(name='sts')
+  @name(label='缴费状态')
+  status: enum[
+    01:PENDING('处理中'),
+    02:FROZEN('已入账'),
+    03:CANCELLED('已退票/撤销')
+  ],
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime
+>
+
+// ==========================================
+// 10. 财务交易总账流水（核心账务凭证）
+// ==========================================
+@entity
+@persistence(name='tn_cbs_fintran')
+@name(label='财务交易流水', singular='fin_tran', plural='fin_trans')
+fin_tran<
+
+  @persistence(name='fintranid')
+  @name(label='财务交易标识')
+  id!!: id,
+
+  @persistence(name='acctid')
+  @name(label='所属账户')
+  account!!: &account(id),
+
+  @persistence(name='svcdtlid')
+  @name(label='关联服务交付')
+  svc_dtl: &svc_dtl(id),
+
+  @persistence(name='billid')
+  @name(label='归属账单')
+  bill: &bill(id),
+
+  @persistence(name='trantyp')
+  @name(label='交易类型')
+  tran_type: enum[
+    BI:BITEM('账单计费'),
+    AD:ADJ('账务调整'),
+    PY:PAY('客户缴费'),
+    RV:REVERSAL('交易冲正')
+  ],
+
+  @persistence(name='srctyp')
+  @name(label='来源单据类型')
+  @reference(name='source', value='type')
+  source_type: string(32),
+
+  @persistence(name='srcid')
+  @name(label='来源单据标识')
+  @reference(name='source', value='id')
+  source_id: long,
+
+  @persistence(name='amt')
+  @name(label='变动金额(+增欠费, -减欠费)')
+  amount: number(18, 2),
+
+  @persistence(name='glacctcd')
+  @name(label='总账会计科目')
+  gl_acct_code: string(32),
+
+  @persistence(name='acctdt')
+  @name(label='会计记账日期')
+  accounting_date: date,
+
+  @persistence(name='arsdt')
+  @name(label='账龄起算日期')
+  arrears_date: date,
+
+  @persistence(name='sts')
+  @name(label='流水状态')
+  status: enum[
+    01:FREE('未冻结'),
+    02:FROZEN('已冻结')
+  ],
+
+  @persistence(name='crtdat')
+  @name(label='创建时间')
+  created_at: datetime
+>
+
+// ==========================================
+// 11. 账单聚合对象
+// ==========================================
+@name(label='账单聚合对象', singular='bill_aggregate', plural='bill_aggregates')
+bill_aggregate<
+
+  @name(label='账单主信息')
+  bill: &bill(id),
+
+  @name(label='账单明细列表', singular='item')
+  items: &bitem(bill)[],
+
+  @name(label='计费计算明细列表', singular='item_calc')
+  item_calcs: &bitem_calc(bill)[],
+
+  @name(label='服务余额快照列表', singular='sd_balance')
+  sd_balances: &bill_sd_bal(bill)[],
+
+  @name(label='关联财务流水', singular='fin_tran')
+  fin_trans: &fin_tran(bill)[]
+>

@@ -84,7 +84,7 @@ java -jar $PROJBASE_JAR \
 ##                                    TEST                                    ##
 ##                                                                            ##
 ################################################################################
-REPOS=("markdown/markdown-dataspec@llm-1.x" "tebot/tebot-bnrlike@selenium-1.x" \
+REPOS=("markdown/markdown-dataspec@llm-1.x" "tebot/tebot-vue3@selenium-1.x" \
        "javascript/javascript-sdk@vanilla-1.x")
 
 for repo in "${REPOS[@]}"

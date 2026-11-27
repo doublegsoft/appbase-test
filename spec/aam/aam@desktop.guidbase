@@ -12,8 +12,8 @@ aam/process_list_page:page(module: "aam", title: "流程定义管理")<
     status:select(title: "流程状态", data: "enum[01:ACTIVE('启用'),02:INACTIVE('停用')]"),
     trigger_type:select(title: "触发类型", data: "enum[MN:MANUAL('手动触发'),EV:EVENT('事件触发'),SC:SCHEDULE('定时调度')]"),
     process_toolbar:buttons<
-      btn_search:button(title: "查询", action: "@process_table.search"),
-      btn_reset:button(title: "重置", action: "@process_criteria.reset"),
+      btn_search:button(title: "查询", action: "$process_table.search"),
+      btn_reset:button(title: "重置", action: "$process_criteria.reset"),
       btn_add:button(title: "新建流程", action: "#aam/process_edit_page")
     >
   >,
@@ -26,9 +26,10 @@ aam/process_list_page:page(module: "aam", title: "流程定义管理")<
     trigger_type:select(title: "触发类型", data: "enum[MN:MANUAL('手动触发'),EV:EVENT('事件触发'),SC:SCHEDULE('定时调度')]"),
     created_at:date(title: "创建时间"),
     row_actions:buttons(title: "操作", width: "220")<
-      btn_detail:button(title: "编排详情", action: "@aam/process_detail_page?id"),
+      btn_detail:button(title: "编排", action: "@aam/process_design_page?id"),
+      btn_descr:button(title: "说明", action: "@aam/process_descr_page?id"),
       btn_edit:button(title: "编辑", action: "#aam/process_edit_page?id"),
-      btn_delete:button(title: "删除", action: "@process_table.delete")
+      btn_delete:button(title: "删除", action: "$process_table.delete")
     >
   >
 >
@@ -45,10 +46,10 @@ aam/process_edit_page:page(module: "aam", title: "流程定义维护", data: "au
     trigger_type:select(title: "触发类型", required: "true", group:"基本信息", data: "enum[MN:MANUAL('手动触发'),EV:EVENT('事件触发'),SC:SCHEDULE('定时调度')]"),
     description:longtext(title: "描述", span: "2", group:"基本信息")
   >,
-  process_bpmn:bpmn(title:"流程图"),
+  process_bpmn:bpmn_diagram(title:"流程图"),
   dialog_buttons:buttons<
-    btn_save:button(title: "保存", action: "@process_entry.save"),
-    btn_close:button(title: "取消", action: "@self.close")
+    btn_save:button(title: "保存", action: "$process_entry.save"),
+    btn_close:button(title: "取消", action: "$self.close")
   >
 >
 
@@ -82,7 +83,7 @@ aam/process_detail_page:page(module: "aam", title: "流程定义编排详情", d
         task_actions:buttons(title: "操作", width: "200")<
           btn_task_view:button(title: "详情", action: "%aam/task_detail_page?id"),
           btn_task_edit:button(title: "编辑", action: "#aam/task_edit_page?id"),
-          btn_task_del:button(title: "删除", action: "@task_table.delete")
+          btn_task_del:button(title: "删除", action: "$task_table.delete")
         >
       >
     >,
@@ -98,11 +99,19 @@ aam/process_detail_page:page(module: "aam", title: "流程定义编排详情", d
         priority:number(title: "流转优先级"),
         trans_actions:buttons(title: "操作", width: "160")<
           btn_trans_edit:button(title: "编辑", action: "#aam/transition_edit_page"),
-          btn_trans_del:button(title: "删除", action: "@transition_table.delete")
+          btn_trans_del:button(title: "删除", action: "$transition_table.delete")
         >
       >
     >
   >
+>
+
+aam/process_design_page:page(module: "aam", title: "流程设计", data: "automated_process?id")<
+  bpmn_design:bpmn_editor(title: "流程设计")
+>
+
+aam/process_descr_page:page(module: "aam", title: "流程说明", data: "automated_process?id")<
+  process_descr:rich_editor(title: "流程说明")
 >
 
 // ----------------------------------------------------------------------------
@@ -153,36 +162,44 @@ aam/task_edit_page:page(module: "aam", title: "任务节点配置", data: "autom
     expression:longtext(title: "条件/定时表达式", span: "2", group: "通用流转配置")
   >,
   task_dialog_buttons:buttons<
-    btn_task_save:button(title: "保存", action: "@task_entry.save"),
-    btn_task_close:button(title: "取消", action: "@aam/task_edit_page.close")
+    btn_task_save:button(title: "保存", action: "$task_entry.save"),
+    btn_task_close:button(title: "取消", action: "$aam/task_edit_page.close")
   >
 >
 
 // ----------------------------------------------------------------------------
 // 3. 运行态：流程实例监控列表页
 // ----------------------------------------------------------------------------
-aam/instance_list_page:page(module: "aam", title: "流程实例监控")<
-
-  instance_criteria:criteria_form(title: "实例筛选", data: "automated_process_instance", variable: "{instance_criteria}", cols: "4")<
-    automated_process:select(title: "流程定义", data: ""),
-    business_type:text(title: "业务单据类型", placeholder: "如 ORDER / BILL"),
-    status:select(title: "流程状态", data: "enum[01:RUNNING('运行中'),02:SUSPENDED('挂起'),03:COMPLETED('已完成'),04:FAILED('执行失败'),05:TERMINATED('手动终止')]"),
-    started_by:text(title: "启动人"),
-    instance_toolbar:buttons<
-      btn_inst_search:button(title: "查询", action: "@instance_table.search"),
-      btn_inst_reset:button(title: "重置", action: "@instance_criteria.reset")
+aam/task_instance_list_page:page(module: "aam", title: "任务实例监控")<
+  task_instance_criteria:criteria_form(title: "任务实例筛选", data: "task_instance_row", variable: "{task_instance_criteria}", cols: "4")<
+    process_instance_id:text(title: "所属流程实例"),
+    code:text(title: "任务编码"),
+    name:text(title: "任务名称"),
+    status:select(title: "任务状态", data: "enum[01:PENDING('待处理/待认领'),02:RUNNING('执行中'),03:COMPLETED('已完成'),04:REJECTED('已驳回/拒绝'),05:FAILED('执行异常'),06:SKIPPED('已跳过')]"),
+    assignee:text(title: "实际办理人/执行人"),
+    action:select(title: "处理动作", data: "enum[AG:AGREE('同意'),RJ:REJECT('驳回'),TR:TRANSFER('转办'),AT:AUTO_FINISH('自动完成')]"),
+    task_instance_toolbar:buttons<
+      btn_task_inst_search:button(title: "查询", action: "$task_instance_table.search"),
+      btn_task_inst_reset:button(title: "重置", action: "$task_instance_criteria.reset")
     >
   >,
-  instance_table:paged_table(title: "流程实例列表", data: "automated_process_instance?{instance_criteria}")<
-    automated_process:text(title: "流程定义"),
-    business_type:text(title: "业务单据类型"),
-    business_id:text(title: "业务单据标识"),
-    status:select(title: "流程状态", data: "enum[01:RUNNING('运行中'),02:SUSPENDED('挂起'),03:COMPLETED('已完成'),04:FAILED('执行失败'),05:TERMINATED('手动终止')]"),
-    started_by:text(title: "启动人"),
-    started_time:date(title: "启动时间"),
-    end_time:date(title: "结束时间"),
-    inst_actions:buttons(title: "操作", width: "140")<
-      btn_inst_detail:button(title: "运行跟踪", action: "@aam/instance_detail_page?id")
+
+  task_instance_table:paged_table(title: "任务实例列表", data: "task_instance_row?{task_instance_criteria}")<
+    process_instance_id:text(title: "所属流程实例"),
+    code:text(title: "任务编码"),
+    name:text(title: "任务名称"),
+    status:select(title: "任务状态", data: "enum[01:PENDING('待处理/待认领'),02:RUNNING('执行中'),03:COMPLETED('已完成'),04:REJECTED('已驳回/拒绝'),05:FAILED('执行异常'),06:SKIPPED('已跳过')]"),
+    assignee:text(title: "实际办理人/执行人"),
+    action:select(title: "处理动作", data: "enum[AG:AGREE('同意'),RJ:REJECT('驳回'),TR:TRANSFER('转办'),AT:AUTO_FINISH('自动完成')]"),
+    retry_count:text(title: "重试次数"),
+    started_time:date(title: "开始时间"),
+    end_time:date(title: "完成时间"),
+    comment:text(title: "审批意见/执行日志"),
+    executor:text(title: "执行目标(类名/URL/脚本内容)"),
+    assignee_expression:text(title: "办理人规则表达式"),
+    expression:text(title: "条件/定时表达式"),
+    task_inst_actions:buttons(title: "操作", width: "140")<
+      btn_inst_detail:button(title: "运行跟踪", action: "%aam/instance_detail_page?process_instance_id")
     >
   >
 >
@@ -202,7 +219,7 @@ aam/instance_detail_page:page(module: "aam", title: "流程实例运行详情", 
   >,
   instance_tabs:tabs(title: "运行态跟踪视图")<
     bpmn_tab:tab(title: "流程图示")<
-      process_bpmn:bpmn(title:"流程图")
+      process_bpmn:bpmn_diagram(title:"流程图")
     >,
     // 使用 Modelbase 中的复合视图 task_instance_row + 冻结前2列
     task_inst_tab:tab(title: "任务执行轨迹")<
@@ -241,7 +258,7 @@ aam/instance_detail_page:page(module: "aam", title: "流程实例运行详情", 
         value:longtext(title: "变量值"),
         var_actions:buttons(title: "操作", width: "160")<
           btn_edit_var:button(title: "修改", action: "#aam/var_edit_page?id"),
-          btn_del_var:button(title: "删除", action: "@var_table.delete")
+          btn_del_var:button(title: "删除", action: "$var_table.delete")
         >
       >
     >
@@ -279,8 +296,8 @@ aam/var_edit_page:page(module: "aam", title: "流程变量维护", data: "automa
     value:longtext(title: "变量值", required: "true", span: "2")
   >,
   var_dialog_buttons:buttons<
-    btn_var_save:button(title: "保存", action: "@var_entry.save"),
-    btn_var_close:button(title: "取消", action: "@aam/var_edit_page.close")
+    btn_var_save:button(title: "保存", action: "$var_entry.save"),
+    btn_var_close:button(title: "取消", action: "$aam/var_edit_page.close")
   >
 >
 
@@ -303,8 +320,8 @@ aam/task_todo_page:page(module: "aam", title: "任务待办与审计")<
     assignee:text(title: "办理人"),
     status:select(title: "任务状态", data: "enum[01:PENDING('待处理/待认领'),02:RUNNING('执行中'),03:COMPLETED('已完成'),04:REJECTED('已驳回/拒绝'),05:FAILED('执行异常'),06:SKIPPED('已跳过')]"),
     todo_toolbar:buttons<
-      btn_todo_search:button(title: "查询", action: "@todo_table.search"),
-      btn_todo_reset:button(title: "重置", action: "@todo_criteria.reset")
+      btn_todo_search:button(title: "查询", action: "$todo_table.search"),
+      btn_todo_reset:button(title: "重置", action: "$todo_criteria.reset")
     >
   >,
 
@@ -317,7 +334,7 @@ aam/task_todo_page:page(module: "aam", title: "任务待办与审计")<
     started_time:date(title: "开始时间"),
     todo_actions:buttons(title: "操作", width: "220")<
       btn_handle:button(title: "办理", action: "#aam/task_handle_page?automated_task_instance_id"),
-      btn_view_inst:button(title: "所属实例", action: "@aam/instance_detail_page?process_instance_id"),
+      btn_view_inst:button(title: "所属实例", action: "$aam/instance_detail_page?process_instance_id"),
       btn_view_detail:button(title: "审计详情", action: "%aam/task_inst_detail_page?automated_task_instance_id")
     >
   >
@@ -333,7 +350,7 @@ aam/task_handle_page:page(module: "aam", title: "人工任务办理", data: "aut
     comment:longtext(title: "审批意见/处理说明", required: "true", span: "2")
   >,
   handle_buttons:buttons<
-    btn_submit_handle:button(title: "提交处理", action: "@task_handle_entry.save"),
-    btn_cancel_handle:button(title: "取消", action: "@aam/task_handle_page.close")
+    btn_submit_handle:button(title: "提交处理", action: "$task_handle_entry.save"),
+    btn_cancel_handle:button(title: "取消", action: "$aam/task_handle_page.close")
   >
 >

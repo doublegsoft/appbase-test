@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACM 访问控制管理</title>
+<style>
+:root{--bg:#f4f5f9;--panel:#fff;--soft:#f5f6fa;--ink:#171c26;--mute:#6a7383;--line:#e4e8ef;--brand:#2f6bff;--bi:#fff;--warn:#c4620a;--ok:#14804f;--bad:#d33;--c-role:#7a5cf0;--c-fn:#2f6bff;--c-res:#0e9f75;--l1:#2f6bff;--l2:#14a06a;--l3:#e0701a;--sh:0 4px 16px rgba(20,30,50,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1217;--panel:#1a1e26;--soft:#232832;--ink:#e8ebf0;--mute:#9aa3b2;--line:#2c323d;--brand:#6b97ff;--bi:#0b1220;--warn:#f0a35e;--ok:#5fcf9a;--bad:#ff7a7a;--c-role:#a595ff;--c-fn:#6b97ff;--c-res:#3ccf9f;--l1:#6b97ff;--l2:#4fd39a;--l3:#f0a35e;--sh:0 4px 16px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1217;--panel:#1a1e26;--soft:#232832;--ink:#e8ebf0;--mute:#9aa3b2;--line:#2c323d;--brand:#6b97ff;--bi:#0b1220;--warn:#f0a35e;--ok:#5fcf9a;--bad:#ff7a7a;--c-role:#a595ff;--c-fn:#6b97ff;--c-res:#3ccf9f;--l1:#6b97ff;--l2:#4fd39a;--l3:#f0a35e;--sh:0 4px 16px rgba(0,0,0,.5);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,.n:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#7a5cf0,#2f6bff 55%,#0e9f75);flex:none}
+header h1{font-size:14px;margin:0}header small{color:var(--mute)}.sp{flex:1}
+.hb{height:30px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px}.hb:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}.hb:disabled{opacity:.4;cursor:default}
+.hb.pri{background:var(--brand);border-color:var(--brand);color:var(--bi)}.hb.pri:hover:not(:disabled){color:var(--bi);filter:brightness(1.08)}
+main{flex:1;min-height:0;display:flex}
+.stage{flex:1;min-width:0;overflow:auto}
+#bar{display:flex;align-items:center;gap:10px;margin:16px 24px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:700px;box-sizing:border-box}
+#bar .t{flex:1;color:var(--mute)}#bar b{color:var(--ink)}
+.bd{font-size:12px;font-weight:600;padding:1px 9px;border-radius:12px;color:#fff;white-space:nowrap}
+.bd.role{background:var(--c-role)}.bd.fn{background:var(--c-fn)}.bd.res{background:var(--c-res)}.bd.none{background:var(--mute)}
+#lanes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(200px,1fr));column-gap:clamp(56px,8vw,130px);padding:18px 24px 40px;min-width:700px}
+#lk{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.lane{position:relative;z-index:1}
+.lh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.lh h2{font-size:13px;margin:0}.lh h2 i{font-style:normal;color:var(--mute);font-weight:400;margin-left:4px}
+.lh .dt{width:9px;height:9px;border-radius:3px}
+.lh input{margin-left:auto;width:88px;padding:3px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:12px}
+.lh input:focus{outline:0;border-color:var(--brand)}
+.col{display:flex;flex-direction:column;gap:8px}
+.mh{font-size:11px;letter-spacing:.08em;color:var(--mute);margin:8px 0 -2px;font-weight:600}.mh:first-child{margin-top:0}
+.n{--lc:var(--c-fn);position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lc);border-radius:10px;transition:opacity .15s,box-shadow .15s,background .15s;user-select:none}
+.n[data-t=role]{--lc:var(--c-role)}.n[data-t=res]{--lc:var(--c-res)}
+.n:hover{box-shadow:var(--sh)}.n.on{background:color-mix(in srgb,var(--lc) 7%,var(--panel))}
+.n.anc{outline:2px solid var(--lc);outline-offset:1px;box-shadow:var(--sh)}.n.dim{opacity:.32}
+.n:after,.n:before{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--panel);border:2px solid var(--lc)}
+.n:after{right:-5px}.n:before{left:-5px;display:none}.n[data-t=fn]:before,.n[data-t=res]:before{display:block}.n[data-t=res]:after{display:none}
+.n .nt{min-width:0}.n b{font-weight:600}.n small{display:block;color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n em{font-style:normal;font-size:10px;padding:0 5px;border-radius:4px;margin-left:5px;vertical-align:1px}
+.n em.rk{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}.n em.w{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.tg{width:34px;height:20px;border-radius:10px;border:0;background:var(--line);position:relative;flex:none;transition:.15s;padding:0}
+.tg i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tg.on{background:var(--c-fn)}.tg.on i{left:16px}.n[data-t=fn] .tg.on{background:var(--c-fn)}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.seg button{border:0;background:transparent;padding:2px 7px;font-size:11px;color:var(--mute)}.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--l1);color:var(--bi)}.seg button.on[data-l="0"]{background:var(--soft);color:var(--ink)}.seg button.on[data-l="2"]{background:var(--l2)}.seg button.on[data-l="3"]{background:var(--l3)}
+.pill{font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;white-space:nowrap;flex:none;background:color-mix(in srgb,var(--lx) 15%,transparent);color:var(--lx)}
+.pill.l1{--lx:var(--l1)}.pill.l2{--lx:var(--l2)}.pill.l3{--lx:var(--l3)}
+.lk{fill:none;stroke-linecap:round;opacity:.07}.lk.role{stroke:var(--c-role)}.lk.res{stroke:var(--c-res)}
+.lk.on{opacity:.95}.all .lk.on{opacity:.4}
+.lk.add{stroke:var(--ok);stroke-dasharray:7 5;opacity:1}.lk.rm{stroke:var(--bad);stroke-dasharray:3 6;opacity:.85}
+aside{width:340px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;padding:6px 8px 0;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;padding:8px 4px;color:var(--mute);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--brand);border-color:var(--brand)}
+.tabs em{font-style:normal;font-size:11px;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--warn);color:#fff}.tabs em:empty{display:none}
+#dr{flex:1;overflow:auto;padding:14px}
+#dr h3{font-size:13px;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stats div{background:var(--soft);border-radius:10px;padding:8px 10px;color:var(--mute);font-size:12px}.stats b{display:block;font-size:20px;color:var(--ink)}
+.how{padding-left:18px;margin:0 0 12px}.how li{margin-bottom:6px}
+.hint2,.empty{color:var(--mute);font-size:12px;margin:0 0 10px}
+.ir{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:9px;margin-bottom:2px}.ir small{display:block;color:var(--mute);font-size:11px}
+.ir[data-go]{cursor:pointer}.ir[data-go]:hover{background:var(--soft)}
+.warn{padding:8px 10px;border-radius:9px;margin:8px 0;background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn);font-size:12px}
+.df{display:flex;gap:8px;padding:6px 0;font-size:12.5px}.df i{font-style:normal;width:16px;text-align:center;font-weight:700;flex:none}
+.df .p{color:var(--ok)}.df .m{color:var(--bad)}.df .c{color:var(--warn)}
+.ft{display:flex;gap:8px;margin-top:14px}.ft .hb{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+@media (max-width:900px){main{flex-direction:column}aside{width:auto;height:42%;border-left:0;border-top:1px solid var(--line)}header small{display:none}}
+</style></head><body>
+<header><div class="logo"></div><h1>ACM 访问控制 <small>角色 · 功能 · 资源</small></h1><div class="sp"></div>
+<button class="hb" id="b-un">撤销</button><button class="hb" id="b-re">重做</button><button class="hb pri" id="b-pub">发布变更</button></header>
+<main>
+<div class="stage"><div id="bar"></div>
+<div id="lanes"><svg id="lk" class="all"></svg>
+<section class="lane"><div class="lh"><i class="dt" style="background:var(--c-role)"></i><h2>角色 <i id="c-role"></i></h2><input data-q="role" placeholder="搜索" aria-label="搜索角色"></div><div class="col" id="l-role"></div></section>
+<section class="lane"><div class="lh"><i class="dt" style="background:var(--c-fn)"></i><h2>功能 <i id="c-fn"></i></h2><input data-q="fn" placeholder="搜索" aria-label="搜索功能"></div><div class="col" id="l-fn"></div></section>
+<section class="lane"><div class="lh"><i class="dt" style="background:var(--c-res)"></i><h2>资源 <i id="c-res"></i></h2><input data-q="res" placeholder="搜索" aria-label="搜索资源"></div><div class="col" id="l-res"></div></section>
+</div></div>
+<aside><div class="tabs"><button data-dt="in" class="on">透视</button><button data-dt="df">变更<em id="n-df"></em></button><button data-dt="rk">风险<em id="n-rk"></em></button></div><div id="dr"></div></aside>
+</main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const ROLES=[['r1','超级管理员',2],['r2','销售经理',6],['r3','销售专员',23],['r4','财务主管',3],['r5','出纳',4],['r6','审计员',2]];
+const FNS=[['o_view','订单查询','订单'],['o_edit','订单编辑','订单'],['o_submit','订单提交','订单'],['o_approve','订单审批','订单'],['o_del','订单删除','订单',1],['c_view','客户查询','客户'],['c_edit','客户维护','客户'],['c_export','客户导出','客户',1],['f_pay','付款申请','财务'],['f_approve','付款审批','财务'],['f_report','财务报表','财务'],['s_user','用户管理','系统',1],['s_audit','审计日志','系统']];
+const RES=[['d_order','订单数据','数据','内部'],['d_cust','客户档案','数据','机密'],['d_contract','合同文件','文件','机密'],['d_pay','付款单','数据','机密'],['d_fin','财务报表','报表','机密'],['d_user','用户账号','数据','机密'],['d_log','审计日志','数据','内部']];
+const SOD=[['o_submit','o_approve','订单「提交」与「审批」应由不同角色承担'],['f_pay','f_approve','付款「申请」与「审批」应由不同角色承担']];
+const LV=['无','读','读写','管理'],NM={};[...ROLES,...FNS,...RES].forEach(a=>NM[a[0]]=a[1]);
+const B0={g:{r1:['s_user','s_audit'],r2:['o_view','o_edit','o_submit','o_approve','c_view','c_edit','c_export'],r3:['o_view','o_edit','o_submit','c_view'],r4:['f_approve','f_report','o_view'],r5:['f_pay','f_report'],r6:['s_audit','o_view','c_view','f_report']},
+b:{o_view:{d_order:1},o_edit:{d_order:2,d_cust:1},o_submit:{d_order:2},o_approve:{d_order:2,d_contract:1},o_del:{d_order:3},c_view:{d_cust:1},c_edit:{d_cust:2},c_export:{d_cust:1},f_pay:{d_pay:2},f_approve:{d_pay:2,d_fin:1},f_report:{d_fin:1},s_user:{d_user:3},s_audit:{d_log:1}}};
+const cl=o=>JSON.parse(JSON.stringify(o));
+let S=cl(B0),B=cl(B0),A=null,ACT=null,DT='in',hist=[],fut=[],Q={},tm;
+const has=(s,r,f)=>s.g[r].includes(f),lv=(s,f,x)=>(s.b[f]&&s.b[f][x])||0;
+const eff=(s,r,x)=>{let m=0,via=[];s.g[r].forEach(f=>{const l=lv(s,f,x);if(l){via.push(f);m=Math.max(m,l)}});return [m,via]};
+const viol=r=>SOD.filter(([a,b])=>has(S,r,a)&&has(S,r,b));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),1800)}
+function edit(fn){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];fn();render()}
+function diff(){const d=[];
+  ROLES.forEach(([r,rn])=>FNS.forEach(([f,fn])=>{const a=has(B,r,f),b=has(S,r,f);if(a!==b)d.push([b?'p':'m',b?'+':'−',rn+(b?' 获得':' 失去')+'功能「'+fn+'」'])}));
+  FNS.forEach(([f,fn])=>RES.forEach(([x,xn])=>{const a=lv(B,f,x),b=lv(S,f,x);if(a!==b)d.push([!b?'m':a?'c':'p',!b?'−':a?'~':'+','「'+fn+'」对「'+xn+'」：'+LV[a]+' → '+LV[b]])}));return d}
+function active(){if(!A)return null;const R=new Set,F=new Set,X=new Set,roleOf=f=>ROLES.forEach(([r])=>has(S,r,f)&&R.add(r));
+  if(A.t==='role'){R.add(A.id);S.g[A.id].forEach(f=>{F.add(f);Object.keys(S.b[f]||{}).forEach(x=>X.add(x))})}
+  if(A.t==='fn'){F.add(A.id);roleOf(A.id);Object.keys(S.b[A.id]||{}).forEach(x=>X.add(x))}
+  if(A.t==='res'){X.add(A.id);FNS.forEach(([f])=>{if(lv(S,f,A.id)){F.add(f);roleOf(f)}})}
+  return {role:R,fn:F,res:X}}
+const ed=t=>A&&(A.t==='role'?t==='fn':A.t==='fn'?t!=='fn':t==='fn');
+const sw=(on,a)=>`<button class="tg ${on?'on':''}" role="switch" aria-checked="${!!on}" data-act="grant" ${a}><i></i></button>`;
+const seg=(f,x)=>{const c=lv(S,f,x);return `<div class="seg">${LV.map((n,l)=>`<button data-act="lv" data-f="${f}" data-x="${x}" data-l="${l}" class="${c===l?'on':''}">${n}</button>`).join('')}</div>`};
+const pill=l=>l?`<span class="pill l${l}">${LV[l]}</span>`:'';
+function ctl(t,id){if(!A)return '';const k=A.t+t;
+  if(k==='rolefn')return sw(has(S,A.id,id),`data-r="${A.id}" data-f="${id}"`);
+  if(k==='fnrole')return sw(has(S,id,A.id),`data-r="${id}" data-f="${A.id}"`);
+  if(k==='fnres')return seg(A.id,id);if(k==='resfn')return seg(id,A.id);
+  if(k==='roleres')return pill(eff(S,A.id,id)[0]);if(k==='resrole')return pill(eff(S,id,A.id)[0]);return ''}
+function lane(t){const q=(Q[t]||'').trim().toLowerCase(),list=t==='role'?ROLES:t==='fn'?FNS:RES;let h='',last='';
+  list.forEach(a=>{if(q&&!a[1].toLowerCase().includes(q)&&!a[0].includes(q))return;
+    if(t==='fn'&&a[2]!==last){last=a[2];h+=`<div class="mh">${last}</div>`}
+    const id=a[0],v=t==='role'?viol(id):[],
+      sub=t==='role'?a[2]+' 位成员':t==='fn'?id:a[2]+' · '+a[3],
+      badge=t==='role'&&v.length?'<em class="w" title="职责冲突">⚠ 冲突</em>':t==='fn'&&a[3]?'<em class="rk">高危</em>':t==='res'&&a[3]==='机密'?'<em class="rk">机密</em>':'';
+    const cls=(A&&A.t===t&&A.id===id?' anc':'')+(A&&!ed(t)&&!ACT[t].has(id)?' dim':'')+(ACT&&ed(t)&&ACT[t].has(id)?' on':'');
+    h+=`<div class="n${cls}" data-t="${t}" data-id="${id}" tabindex="0"><div class="nt"><b>${a[1]}</b>${badge}<small>${sub}</small></div>${ctl(t,id)}</div>`});
+  $('#l-'+t).innerHTML=h||'<p class="empty">无匹配项</p>';$('#c-'+t).textContent=list.length}
+function links(){const c=$('#lanes'),cr=c.getBoundingClientRect(),svg=$('#lk');
+  svg.setAttribute('width',c.scrollWidth);svg.setAttribute('height',c.scrollHeight);svg.setAttribute('class',ACT?'':'all');
+  const pos=(t,id,side)=>{const e=c.querySelector(`.n[data-t="${t}"][data-id="${id}"]`);if(!e)return null;const r=e.getBoundingClientRect();return [(side?r.right:r.left)-cr.left,r.top-cr.top+r.height/2]};
+  let off='',on='';
+  const path=(a,b,cls,w,diffk)=>{const d=Math.max(30,(b[0]-a[0])/2),p=`<path class="lk ${cls}" style="stroke-width:${w}" d="M${a[0]} ${a[1]}C${a[0]+d} ${a[1]} ${b[0]-d} ${b[1]} ${b[0]} ${b[1]}"/>`;(diffk||/ on/.test(cls))?on+=p:off+=p};
+  ROLES.forEach(([r])=>FNS.forEach(([f])=>{const n=has(S,r,f),o=has(B,r,f);if(!n&&!o)return;const a=pos('role',r,1),b=pos('fn',f,0);if(!a||!b)return;
+    const k=n&&o?'':n?' add':' rm';path(a,b,'role'+((!ACT||(ACT.role.has(r)&&ACT.fn.has(f)))?' on':'')+k,2,k)}));
+  FNS.forEach(([f])=>RES.forEach(([x])=>{const n=lv(S,f,x),o=lv(B,f,x);if(!n&&!o)return;const a=pos('fn',f,1),b=pos('res',x,0);if(!a||!b)return;
+    const k=!o?' add':!n?' rm':'';path(a,b,'res'+((!ACT||(ACT.fn.has(f)&&ACT.res.has(x)))?' on':'')+k,1+Math.max(n,o)*.9,k)}));
+  svg.innerHTML=off+on}
+const row=(n,l,sub,go)=>`<div class="ir"${go?` data-go="${go}"`:''}><div><b>${n}</b><small>${sub}</small></div>${pill(l)}</div>`;
+function insight(){
+  if(!A){const gc=Object.values(S.g).reduce((a,b)=>a+b.length,0),bc=Object.values(S.b).reduce((a,o)=>a+Object.keys(o).length,0);
+    return `<div class="stats"><div><b>${ROLES.length}</b>角色</div><div><b>${FNS.length}</b>功能</div><div><b>${RES.length}</b>资源</div><div><b>${gc}</b>角色—功能</div><div><b>${bc}</b>功能—资源</div></div>
+    <ol class="how"><li>点选任意角色、功能或资源，它成为<b>锚点</b></li><li>其余栏变成清单：直接开关，或选择访问级别</li><li>改动先进入草稿，核对后一次发布</li></ol>
+    <p class="hint2">权限链：角色 → 功能 → 资源。角色对资源的有效权限，取其所有功能中的最高级别。虚线绿色为新增，红色为将移除。</p>`}
+  if(A.t==='role'){const rows=RES.map(([x,xn])=>{const [m,via]=eff(S,A.id,x);return m?row(xn,m,'来自：'+via.map(v=>NM[v]).join('、')):''}).join('');
+    return `<h3>「${NM[A.id]}」的有效资源权限</h3>${rows||'<p class="empty">尚未获得任何资源权限</p>'}${viol(A.id).map(v=>`<div class="warn">⚠ ${v[2]}</div>`).join('')}`}
+  if(A.t==='fn'){const us=ROLES.filter(([r])=>has(S,r,A.id)),f=FNS.find(a=>a[0]===A.id);
+    return `<h3>「${NM[A.id]}」被 ${us.length} 个角色使用</h3>${us.map(([r,n,m])=>row(n,0,m+' 位成员','role:'+r)).join('')||'<p class="empty">暂无角色使用</p>'}
+    <h3 style="margin-top:14px">涉及资源</h3>${RES.map(([x,xn])=>lv(S,A.id,x)?row(xn,lv(S,A.id,x),'访问级别'):'').join('')||'<p class="empty">尚未绑定资源</p>'}${f[3]?'<div class="warn">高危功能：授予前请确认审批流程与适用范围</div>':''}`}
+  const us=ROLES.map(([r,n])=>{const [m,via]=eff(S,r,A.id);return m?row(n,m,'来自：'+via.map(v=>NM[v]).join('、'),'role:'+r):''}).join(''),x=RES.find(a=>a[0]===A.id);
+  return `<h3>谁能访问「${NM[A.id]}」</h3>${us||'<p class="empty">目前没有任何角色能访问</p>'}${x[3]==='机密'&&us?'<div class="warn">机密资源：建议定期复核上述角色</div>':''}`}
+function risks(){let h='',n=0;
+  ROLES.forEach(([r,rn])=>viol(r).forEach(v=>{n++;h+=`<div class="ir" data-go="role:${r}"><div><b>${rn}</b><small>${v[2]}</small></div><span class="pill l3">冲突</span></div>`}));
+  ROLES.forEach(([r,rn])=>{const hf=FNS.filter(f=>f[3]&&has(S,r,f[0]));if(hf.length)h+=`<div class="ir" data-go="role:${r}"><div><b>${rn}</b><small>持有高危功能：${hf.map(f=>f[1]).join('、')}</small></div><span class="pill l1">关注</span></div>`});
+  return [h||'<p class="empty">没有发现风险</p>',n]}
+function drawer(){const d=diff(),[rh,rn]=risks();$('#n-df').textContent=d.length||'';$('#n-rk').textContent=rn||'';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.dt===DT));
+  $('#dr').innerHTML=DT==='in'?insight():DT==='rk'?rh:(d.length?d.map(x=>`<div class="df"><i class="${x[0]}">${x[1]}</i><span>${x[2]}</span></div>`).join('')+'<div class="ft"><button class="hb" id="b-ds">放弃全部</button><button class="hb pri" id="b-pb">发布变更</button></div>':'<p class="empty">没有待发布的变更。在左侧编辑关系后，这里会列出差异。</p>');
+  $('#b-pub').disabled=!d.length;$('#b-pub').textContent=d.length?`发布 ${d.length} 项变更`:'发布变更';$('#b-un').disabled=!hist.length;$('#b-re').disabled=!fut.length}
+function bar(){const H={role:'在「功能」栏开关该角色拥有的功能；「资源」栏显示由此得到的有效权限',fn:'在「角色」栏选择谁拥有它；在「资源」栏设置它对资源的访问级别',res:'在「功能」栏设置哪些功能可访问它及级别；「角色」栏显示最终谁能访问'},N={role:'角色',fn:'功能',res:'资源'};
+  $('#bar').innerHTML=A?`<span class="bd ${A.t}">${N[A.t]}</span><b>${NM[A.id]}</b><span class="t">${H[A.t]}</span><button class="hb" data-clear>清除锚点</button>`:`<span class="bd none">未选择</span><span class="t">点选任意角色、功能或资源开始：它会成为锚点，其余栏变成可开关的关系清单</span>`}
+function render(){ACT=active();['role','fn','res'].forEach(lane);bar();drawer();links()}
+$('#lanes').onclick=e=>{const a=e.target.closest('[data-act]');
+  if(a){const d=a.dataset;if(d.act==='grant')edit(()=>{const g=S.g[d.r],i=g.indexOf(d.f);i<0?g.push(d.f):g.splice(i,1)});
+    else edit(()=>{const o=S.b[d.f]=S.b[d.f]||{};+d.l?o[d.x]=+d.l:delete o[d.x]});return}
+  const n=e.target.closest('.n');if(n){const t=n.dataset.t,id=n.dataset.id;A=A&&A.t===t&&A.id===id?null:{t,id};DT='in';render();return}
+  if(!e.target.closest('input')){A=null;render()}};
+$('.stage').addEventListener('click',e=>{if(e.target.closest('[data-clear]')){A=null;render()}});
+$('#lanes').addEventListener('input',e=>{const q=e.target.dataset.q;if(q){Q[q]=e.target.value;lane(q);links()}});
+document.addEventListener('keydown',e=>{const inp=e.target.matches('input');
+  if(e.key==='Enter'&&e.target.classList.contains('n'))e.target.click();
+  if(e.key==='Escape'&&!inp){A=null;render()}
+  if((e.metaKey||e.ctrlKey)&&e.key==='z'&&!inp){e.preventDefault();e.shiftKey?redo():undo()}});
+function undo(){if(hist.length){fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}}
+function redo(){if(fut.length){hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());render()}}
+function pub(){const n=diff().length;if(!n)return;B=cl(S);render();toast('已发布 '+n+' 项变更')}
+$('#b-un').onclick=undo;$('#b-re').onclick=redo;$('#b-pub').onclick=pub;
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){DT=b.dataset.dt;drawer()}};
+$('#dr').onclick=e=>{const go=e.target.closest('[data-go]');
+  if(go){const [t,id]=go.dataset.go.split(':');A={t,id};DT='in';render();return}
+  if(e.target.id==='b-pb')pub();if(e.target.id==='b-ds')edit(()=>{S=cl(B)})};
+new ResizeObserver(()=>links()).observe($('#lanes'));
+render();
+</script></body></html>

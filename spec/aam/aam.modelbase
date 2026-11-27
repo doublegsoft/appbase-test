@@ -189,7 +189,7 @@ automated_process_instance<
   @persistence(name='bizid')
   @name(label='业务单据标识')
   @reference(name='business', value='id')
-  business_id: id,
+  business_id: long,
 
   @persistence(name='sts')
   @name(label='流程状态')
@@ -338,7 +338,7 @@ automated_process_variable<
 
   @persistence(name='autprcsvarid')
   @name(label='流程变量标识')
-  id!!: id,
+  id!!: long,
 
   @persistence(name='autprcsinstid')
   @name(label='流程实例')
@@ -394,6 +394,9 @@ automated_process_instance_aggregate<
   
   @name(label='流程实例任务', singular='task_instance')
   task_instances:&task_instance_row(process_instance_id)[],
+  
+  @name(label='流程实例变量', singular='variable')
+  variables:&automated_process_variable(automated_process_instance)[],
   
   @name(label='流程实例连线', singular='transition_instance')
   transition_instances: &automated_transition_instance(process_instance)[]

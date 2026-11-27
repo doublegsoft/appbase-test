@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACM 权限工作台 · 数据范围</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--soft:#efede8;--ink:#1d2321;--mute:#6b726f;--line:#e4e1da;--brand:#0d7a6f;--bi:#fff;--warn:#c4620a;--ok:#1f8a57;--bad:#d33;--l1:#4f7fc0;--l2:#1f9a63;--l3:#d9731f;--sh:0 2px 8px rgba(30,35,33,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121615;--panel:#1b2120;--soft:#242b2a;--ink:#e9eeec;--mute:#9aa6a3;--line:#2d3634;--brand:#2fb8a8;--bi:#06201c;--warn:#f0a35e;--ok:#5fcf9a;--bad:#ff7a7a;--l1:#7ea8ea;--l2:#4fd39a;--l3:#f0a35e;--sh:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121615;--panel:#1b2120;--soft:#242b2a;--ink:#e9eeec;--mute:#9aa6a3;--line:#2d3634;--brand:#2fb8a8;--bi:#06201c;--warn:#f0a35e;--ok:#5fcf9a;--bad:#ff7a7a;--l1:#7ea8ea;--l2:#4fd39a;--l3:#f0a35e;--sh:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,[data-act]:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--brand);color:var(--bi);display:grid;place-items:center;font-weight:700}
+header h1{font-size:14px;margin:0;white-space:nowrap}.sp{flex:1}
+.vs{display:flex;background:var(--soft);border-radius:9px;padding:3px;margin-left:10px}.vs button{border:0;background:transparent;padding:4px 14px;border-radius:7px;color:var(--mute)}.vs button.on{background:var(--panel);color:var(--ink);box-shadow:var(--sh);font-weight:600}
+.hb{height:30px;padding:0 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;white-space:nowrap}.hb:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}.hb:disabled{opacity:.4;cursor:default}
+.hb.pri{background:var(--brand);border-color:var(--brand);color:var(--bi)}.hb.pri:hover:not(:disabled){color:var(--bi);filter:brightness(1.08)}.hb.sm{height:24px;padding:0 9px;font-size:12px}
+main{flex:1;min-height:0;display:flex}
+.work{flex:1;min-width:0;display:flex;flex-direction:column}
+.lens{display:flex;gap:6px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap;flex:none;background:var(--panel)}
+.lens span{color:var(--mute);margin-right:4px}.lens button{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:1px 11px}
+.lens button.on{background:var(--brand);border-color:var(--brand);color:var(--bi)}
+.board{flex:1;min-height:0;display:flex}
+.lib{width:214px;flex:none;overflow:auto;padding:12px;border-right:1px solid var(--line);background:var(--panel);transition:.15s}
+.lib input{width:100%;box-sizing:border-box;padding:5px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.lib input:focus{outline:0;border-color:var(--brand)}
+.mh{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mute);margin:12px 0 5px;display:flex;align-items:center;gap:6px}.mh:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--mc)}
+.chip{display:flex;align-items:center;gap:4px;padding:5px 8px 5px 10px;margin-bottom:5px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--mc);border-radius:8px;cursor:grab}
+.chip small{margin-left:auto;color:var(--mute);font-size:11px}.chip:hover,.chip.sel{border-color:var(--brand);border-left-color:var(--mc)}.chip.sel{box-shadow:0 0 0 1px var(--brand)}
+.cols{flex:1;display:flex;gap:12px;padding:14px;overflow:auto;align-items:flex-start}
+.col{width:256px;flex:none;background:var(--soft);border-radius:14px;padding:10px;border:2px solid transparent;transition:.12s}
+.col.dim{opacity:.4}.col.sel{border-color:var(--brand)}.col.ov{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,var(--soft))}
+.ch{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;cursor:pointer;margin-bottom:8px}.ch small{display:block;color:var(--mute);font-size:11px}
+.ch b{font-size:14px}.add{width:26px;height:26px;border-radius:8px;border:1px dashed var(--mute);background:transparent;color:var(--mute);flex:none}.add:hover,.add.on{border-color:var(--brand);color:var(--brand);background:var(--panel)}
+.eff,.rcs{display:flex;flex-wrap:wrap;gap:4px}.eff{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.lv{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line);display:flex;gap:8px;align-items:center}
+.no{color:var(--mute);font-size:11px}
+.rc,.pill{font-size:11px;padding:0 6px;border-radius:5px;white-space:nowrap;background:color-mix(in srgb,var(--lx) 14%,transparent);color:var(--lx)}.pill{font-weight:600;border-radius:10px;padding:1px 9px}
+.l1{--lx:var(--l1)}.l2{--lx:var(--l2)}.l3{--lx:var(--l3)}
+.cards{display:flex;flex-direction:column;gap:7px;min-height:40px}
+.card{position:relative;background:var(--panel);border-radius:10px;padding:8px 10px 8px 12px;border-left:3px solid var(--mc);box-shadow:var(--sh);cursor:grab;transition:.12s}
+.card.sel{outline:2px solid var(--brand)}.card.dim{opacity:.3}.card.hit{box-shadow:0 0 0 2px var(--brand)}
+.ct{display:flex;align-items:center;gap:6px;margin-bottom:4px}.ct b{font-weight:600}
+.x{margin-left:auto;border:0;background:transparent;color:var(--mute);font-size:16px;line-height:1;padding:0 4px;border-radius:5px;opacity:0}.card:hover .x,.card:focus-within .x{opacity:1}.x:hover{background:var(--soft);color:var(--bad)}
+em{font-style:normal;font-size:10px;padding:0 5px;border-radius:4px}em.rk{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}em.w{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn);margin-left:5px}
+.drop{margin:0;padding:14px 0;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:10px;font-size:12px}
+.pk{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.pk button{display:flex;align-items:center;gap:7px;text-align:left;border:0;background:var(--panel);padding:5px 8px;border-radius:7px}.pk button:hover{background:color-mix(in srgb,var(--brand) 12%,var(--panel))}
+.pk i{width:6px;height:6px;border-radius:50%;background:var(--mc)}.pk small{margin-left:auto;color:var(--mute);font-size:11px}
+.drg .col{border-color:color-mix(in srgb,var(--brand) 45%,transparent);border-style:dashed}.drg.rm .lib{outline:2px dashed var(--bad);outline-offset:-4px;background:color-mix(in srgb,var(--bad) 7%,var(--panel))}
+.mxw{padding:16px;overflow:auto;flex:1}
+.mx{border-collapse:separate;border-spacing:4px}.mx th{font-weight:600;text-align:left;padding:6px 10px;cursor:pointer;border-radius:8px;vertical-align:bottom}.mx th small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.mx th:hover{background:var(--soft)}.mx th.sel{background:var(--soft);box-shadow:inset 0 0 0 2px var(--brand)}
+.mx td{min-width:78px;height:46px;text-align:center;border-radius:9px;cursor:pointer;color:var(--mute);background:var(--panel);border:1px solid var(--line);font-weight:600;transition:.12s}
+.mx td.l1,.mx td.l2,.mx td.l3{background:color-mix(in srgb,var(--lx) 15%,var(--panel));color:var(--lx);border-color:transparent}
+.mx td:hover{transform:translateY(-1px);box-shadow:var(--sh)}.mx td.sel{outline:2px solid var(--brand);outline-offset:1px}.mx td.chg{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.mx sup{font-size:9px;margin-left:2px;color:var(--warn)}
+aside{width:340px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;padding:6px 8px 0;border-bottom:1px solid var(--line)}.tabs button{flex:1;border:0;background:transparent;padding:8px 4px;color:var(--mute);border-bottom:2px solid transparent;font-weight:500}
+.tabs button.on{color:var(--brand);border-color:var(--brand)}.tabs i{font-style:normal;font-size:11px;margin-left:4px;padding:0 6px;border-radius:8px;background:var(--warn);color:#fff}.tabs i:empty{display:none}
+#dr{flex:1;overflow:auto;padding:14px}#dr h3{font-size:15px;margin:0 0 4px}#dr h4{font-size:12px;color:var(--mute);margin:16px 0 6px;font-weight:600}#dr h4 small{font-weight:400;margin-left:6px}
+.hint2,.empty{color:var(--mute);font-size:12px;margin:0 0 8px}
+.ir{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:9px}.ir:hover{background:var(--soft)}.ir small{display:block;color:var(--mute);font-size:11px}.rt{display:flex;gap:6px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}.seg button{border:0;background:transparent;padding:2px 7px;font-size:11px;color:var(--mute)}.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--l1);color:#fff}.seg button.on[data-l="0"]{background:var(--soft);color:var(--ink)}.seg button.on[data-l="2"]{background:var(--l2)}.seg button.on[data-l="3"]{background:var(--l3)}
+#dr select{width:100%;margin-top:6px;padding:6px 8px;border:1px dashed var(--mute);border-radius:8px;background:var(--panel)}
+.warn{padding:8px 10px;border-radius:9px;margin:8px 0;background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn);font-size:12px}
+.steps{padding-left:18px;margin:0 0 12px}.steps li{margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stats div{background:var(--soft);border-radius:10px;padding:8px 10px;color:var(--mute);font-size:12px}.stats b{display:block;font-size:20px;color:var(--ink)}
+.df{display:flex;gap:8px;padding:6px 0;font-size:12.5px}.df i{font-style:normal;width:16px;text-align:center;font-weight:700;flex:none}.df .p{color:var(--ok)}.df .m{color:var(--bad)}.df .c{color:var(--warn)}
+.ft{display:flex;gap:8px;margin-top:14px}.ft .hb{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:9}#toast.on{opacity:1}
+@media (max-width:900px){main{flex-direction:column}aside{width:auto;height:44%;border-left:0;border-top:1px solid var(--line)}.lib{display:none}header h1{display:none}}
+.sct{font-size:11px;margin-left:4px;padding:0 6px;border-radius:5px;background:var(--soft);color:var(--ink);font-weight:500}
+.lad{display:flex;flex-direction:column;gap:4px}
+.sc{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.sc:hover{border-color:var(--brand)}.sc.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--panel));box-shadow:0 0 0 1px var(--brand)}
+.sc>i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:11px;flex:none}.sc.on>i{background:var(--brand);color:var(--bi)}
+.sc span{flex:1;min-width:0}.sc small{display:block;color:var(--mute);font-size:11px}.sc span.cv{flex:none;width:44px;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}.cv u{display:block;height:100%;background:var(--brand)}
+.dchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.dc{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:1px 11px}.dc.on{background:var(--brand);border-color:var(--brand);color:var(--bi)}
+.org{margin-top:4px}.dp{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:5px 0;background:var(--panel)}.dn{font-size:11px;color:var(--mute);margin-bottom:4px}
+.dk{margin-left:8px;border-left:2px solid var(--line);padding-left:8px}.dps{display:flex;gap:4px;flex-wrap:wrap;min-height:20px}
+.pd{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:10px;display:grid;place-items:center;color:var(--mute);transition:.15s}
+.pd.on{background:var(--brand);border-color:var(--brand);color:var(--bi)}.pd.me{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 28%,transparent)}
+.mx td{height:56px}.mx td small{display:block;font-weight:400;font-size:10px;opacity:.9;line-height:1.2}.mx td .cb{display:block;height:3px;border-radius:2px;background:currentColor;opacity:.35;margin:4px auto 0;max-width:90%}
+</style></head><body>
+<header><div class="logo">A</div><h1>ACM 权限工作台</h1>
+<div class="vs"><button data-act="view" data-v="board" class="on">角色看板</button><button data-act="view" data-v="matrix">有效权限矩阵</button></div>
+<div class="sp"></div><button class="hb" id="b-un">撤销</button><button class="hb" id="b-re">重做</button><button class="hb pri" id="b-pub">发布变更</button></header>
+<main><div class="work" id="work"></div>
+<aside><div class="tabs"><button data-dt="in" class="on">详情</button><button data-dt="df">变更<i id="n-df"></i></button><button data-dt="rk">风险<i id="n-rk"></i></button></div><div id="dr"></div></aside></main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const ROLES=[['r1','超级管理员',2],['r2','销售经理',6],['r3','销售专员',23],['r4','财务主管',3],['r5','出纳',4],['r6','审计员',2]];
+const FNS=[['o_view','订单查询','订单'],['o_edit','订单编辑','订单'],['o_submit','订单提交','订单'],['o_approve','订单审批','订单'],['o_del','订单删除','订单',1],['c_view','客户查询','客户'],['c_edit','客户维护','客户'],['c_export','客户导出','客户',1],['f_pay','付款申请','财务'],['f_approve','付款审批','财务'],['f_report','财务报表','财务'],['s_user','用户管理','系统',1],['s_audit','审计日志','系统']];
+const RES=[['d_order','订单数据','数据','内部'],['d_cust','客户档案','数据','机密'],['d_contract','合同文件','文件','机密'],['d_pay','付款单','数据','机密'],['d_fin','财务报表','报表','机密'],['d_user','用户账号','数据','机密'],['d_log','审计日志','数据','内部']];
+const SOD=[['o_submit','o_approve','订单「提交」与「审批」应由不同角色承担'],['f_pay','f_approve','付款「申请」与「审批」应由不同角色承担']];
+const LV=['无','读','读写','管理'],NM={};[...ROLES,...FNS,...RES].forEach(a=>NM[a[0]]=a[1]);
+const B0={g:{r1:['s_user','s_audit'],r2:['o_view','o_edit','o_submit','o_approve','c_view','c_edit','c_export'],r3:['o_view','o_edit','o_submit','c_view'],r4:['f_approve','f_report','o_view'],r5:['f_pay','f_report'],r6:['s_audit','o_view','c_view','f_report']},
+b:{o_view:{d_order:1},o_edit:{d_order:2,d_cust:1},o_submit:{d_order:2},o_approve:{d_order:2,d_contract:1},o_del:{d_order:3},c_view:{d_cust:1},c_edit:{d_cust:2},c_export:{d_cust:1},f_pay:{d_pay:2},f_approve:{d_pay:2,d_fin:1},f_report:{d_fin:1},s_user:{d_user:3},s_audit:{d_log:1}}};
+const cl=o=>JSON.parse(JSON.stringify(o));
+let S=cl(B0),B=cl(B0),A=null,ACT=null,DT='in',hist=[],fut=[],Q={},tm;
+const has=(s,r,f)=>s.g[r].includes(f),lv=(s,f,x)=>(s.b[f]&&s.b[f][x])||0;
+const eff=(s,r,x)=>{let m=0,via=[];s.g[r].forEach(f=>{const l=lv(s,f,x);if(l){via.push(f);m=Math.max(m,l)}});return [m,via]};
+const viol=r=>SOD.filter(([a,b])=>has(S,r,a)&&has(S,r,b));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>t.classList.remove('on'),1800)}
+function edit(fn){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[];fn();render()}
+function diff(){const d=[];
+  ROLES.forEach(([r,rn])=>FNS.forEach(([f,fn])=>{const a=has(B,r,f),b=has(S,r,f);if(a!==b)d.push([b?'p':'m',b?'+':'−',rn+(b?' 获得':' 失去')+'功能「'+fn+'」'])}));
+  FNS.forEach(([f,fn])=>RES.forEach(([x,xn])=>{const a=lv(B,f,x),b=lv(S,f,x);if(a!==b)d.push([!b?'m':a?'c':'p',!b?'−':a?'~':'+','「'+fn+'」对「'+xn+'」：'+LV[a]+' → '+LV[b]])}));return d}
+
+const SCOPES=[['self','仅本人','本人','只能看自己创建或负责的数据'],['team','本人及下属','下属','本人，加上汇报线下的所有下属'],['dept','本部门','本部','本部门成员的数据，不含下级部门'],['deptx','本部门及下级','部门+','本部门与所有下级部门'],['all','全公司','全司','公司内全部数据'],['custom','自定义部门','自定','指定若干个部门']];
+const SN=Object.fromEntries(SCOPES.map(s=>[s[0],s]));
+const ORG=[['d1','销售部',null],['d11','华东组','d1'],['d12','华北组','d1'],['d2','财务部',null],['d3','技术部',null]];
+const PPL=[['me','我','d1','me'],['p1','同事 A','d1','o'],['p2','组员 B','d11','sub'],['p3','组员 C','d11','sub'],['p4','组员 D','d12','sub'],['p5','同事 E','d12','o'],['p6','同事 F','d2','o'],['p7','同事 G','d2','o'],['p8','同事 H','d3','o'],['p9','同事 I','d3','o']];
+ORG.forEach(o=>NM[o[0]]=o[1]);
+const SC0={'r1|d_user':'all','r1|d_log':'all','r2|d_order':'deptx','r2|d_cust':'deptx','r2|d_contract':'c:d1,d2','r3|d_order':'self','r3|d_cust':'self','r4|d_pay':'dept','r4|d_fin':'dept','r4|d_order':'all','r5|d_pay':'self','r5|d_fin':'dept','r6|d_log':'all','r6|d_order':'all','r6|d_cust':'all','r6|d_fin':'all'};
+S.s=cl(SC0);B.s=cl(SC0);
+const sv=(s,r,x)=>(s.s&&s.s[r+'|'+x])||'self',sk=v=>v.startsWith('c:')?'custom':v,cd=v=>v.slice(2).split(',').filter(Boolean);
+const sname=v=>sk(v)==='custom'?'自定义（'+(cd(v).map(d=>NM[d]).join('、')||'未选部门')+'）':SN[v][1];
+const sshort=v=>SN[sk(v)][2];
+const scTag=(r,x)=>`<span class="sct">${sshort(sv(S,r,x))}</span>`;
+const rcs=(r,x,l)=>`<span class="rc l${l}">${NM[x]}·${LV[l]}·${sshort(sv(S,r,x))}</span>`;
+const dsc=d=>[d].concat(...ORG.filter(o=>o[2]===d).map(o=>dsc(o[0])));
+function vis(v){const k=sk(v);return PPL.filter(p=>k==='all'||(k==='self'&&p[3]==='me')||(k==='team'&&p[3]!=='o')||(k==='dept'&&p[2]==='d1')||(k==='deptx'&&dsc('d1').includes(p[2]))||(k==='custom'&&cd(v).includes(p[2]))).map(p=>p[0])}
+function orgViz(v){const V=new Set(vis(v));
+  const dot=p=>`<i class="pd${V.has(p[0])?' on':''}${p[3]==='me'?' me':''}" title="${p[1]}">${p[3]==='me'?'我':''}</i>`;
+  const node=id=>{const ks=ORG.filter(o=>o[2]===id).map(o=>node(o[0])).join('');return `<div class="dp"><div class="dn">${NM[id]}</div><div class="dps">${PPL.filter(p=>p[2]===id).map(dot).join('')}</div>${ks?`<div class="dk">${ks}</div>`:''}</div>`};
+  return `<div class="org">${ORG.filter(o=>!o[2]).map(o=>node(o[0])).join('')}</div><p class="hint2">可见 ${V.size} / ${PPL.length} 位成员的数据。示意：以销售部负责人「我」的视角，实心 = 看得到。</p>`}
+function scopeUI(r,x){const v=sv(S,r,x),k=sk(v);
+  return `<div class="lad">${SCOPES.map(([id,n,sh,desc],i)=>{const tv=id==='custom'?(k==='custom'?v:'c:'):id;
+    return `<button class="sc${k===id?' on':''}" data-act="scope" data-r="${r}" data-x="${x}" data-v="${tv}"><i>${i+1}</i><span><b>${n}</b><small>${desc}</small></span><span class="cv"><u style="width:${vis(id==='custom'?(k==='custom'?v:'c:'):id).length*10}%"></u></span></button>`}).join('')}</div>${k==='custom'?`<div class="dchips">${ORG.map(([d,n])=>`<button class="dc${cd(v).includes(d)?' on':''}" data-act="dept" data-r="${r}" data-x="${x}" data-d="${d}">${n}</button>`).join('')}</div>`:''}`}
+const setS=(r,x,v)=>edit(()=>{S.s[r+'|'+x]=v});
+const togDept=(r,x,d)=>edit(()=>{const a=cd(sv(S,r,x)),i=a.indexOf(d);i<0?a.push(d):a.splice(i,1);S.s[r+'|'+x]='c:'+a.join(',')});
+function diff(){const d=[];
+  ROLES.forEach(([r,rn])=>FNS.forEach(([f,fn])=>{const a=has(B,r,f),b=has(S,r,f);if(a!==b)d.push([b?'p':'m',b?'+':'−',rn+(b?' 获得':' 失去')+'功能「'+fn+'」'])}));
+  FNS.forEach(([f,fn])=>RES.forEach(([x,xn])=>{const a=lv(B,f,x),b=lv(S,f,x);if(a!==b)d.push([!b?'m':a?'c':'p',!b?'−':a?'~':'+','「'+fn+'」对「'+xn+'」：'+LV[a]+' → '+LV[b]])}));
+  ROLES.forEach(([r,rn])=>RES.forEach(([x,xn])=>{const a=sv(B,r,x),b=sv(S,r,x);if(a!==b&&(eff(S,r,x)[0]||eff(B,r,x)[0]))d.push(['c','~',rn+' 对「'+xn+'」的数据范围：'+sname(a)+' → '+sname(b)])}));return d}
+let V='board',L='',PK=null,Qf='',DRAG=null;
+const MC={订单:'#4f7fc0',客户:'#8b5cc5',财务:'#d9871f',系统:'#7b8480'},FM=f=>FNS.find(a=>a[0]===f);
+const pill=l=>l?`<span class="pill l${l}">${LV[l]}</span>`:'';
+const seg=(f,x)=>{const c=lv(S,f,x);return `<div class="seg">${LV.map((n,l)=>`<button data-act="lv" data-f="${f}" data-x="${x}" data-l="${l}" class="${c===l?'on':''}">${n}</button>`).join('')}</div>`};
+const setG=(r,f,on)=>edit(()=>{const g=S.g[r],i=g.indexOf(f);if(on&&i<0)g.push(f);if(!on&&i>=0)g.splice(i,1)});
+const setL=(f,x,l)=>edit(()=>{const o=S.b[f]=S.b[f]||{};l?o[x]=l:delete o[x]});
+const rc=(x,l)=>`<span class="rc l${l}">${NM[x]}·${LV[l]}</span>`;
+const sameA=n=>JSON.stringify(A)===JSON.stringify(n);
+
+function board(){
+  const q=Qf.trim().toLowerCase(),on=(t,id)=>A&&A.t===t&&A.id===id;
+  const lens=`<div class="lens"><span>按资源透视</span><button data-act="lens" data-x="" class="${L?'':'on'}">全部</button>${RES.map(([x,n])=>`<button data-act="lens" data-x="${x}" class="${L===x?'on':''}">${n}</button>`).join('')}</div>`;
+  let lib='',last='';
+  FNS.forEach(([f,n,m,rk])=>{if(q&&!n.includes(q))return;if(m!==last){last=m;lib+=`<div class="mh" style="--mc:${MC[m]}">${m}</div>`}
+    lib+=`<div class="chip${on('fn',f)?' sel':''}" draggable="true" data-fn="${f}" data-act="sel" data-t="fn" data-id="${f}" style="--mc:${MC[m]}">${n}${rk?'<em class="rk">高危</em>':''}<small>${ROLES.filter(([r])=>has(S,r,f)).length} 角色</small></div>`});
+  const cols=ROLES.map(([r,rn,mc])=>{
+    const gs=FNS.filter(a=>has(S,r,a[0])),v=viol(r),E=RES.map(([x])=>[x,eff(S,r,x)[0]]).filter(a=>a[1]),lm=L?eff(S,r,L)[0]:0;
+    const head=L?`<div class="lv"><span>${NM[L]}</span>${pill(lm)?pill(lm)+scTag(r,L):'<span class="no">无权限</span>'}</div>`:`<div class="eff">${E.map(a=>rcs(r,a[0],a[1])).join('')||'<span class="no">暂无资源权限</span>'}</div>`;
+    const cards=gs.map(([f,n,m,rk])=>{const hit=L&&lv(S,f,L);
+      return `<div class="card${on('fn',f)?' sel':''}${L&&!hit?' dim':''}${hit?' hit':''}" draggable="true" data-fn="${f}" data-from="${r}" data-act="sel" data-t="fn" data-id="${f}" style="--mc:${MC[m]}"><div class="ct"><b>${n}</b>${rk?'<em class="rk">高危</em>':''}<button class="x" data-act="revoke" data-r="${r}" data-f="${f}" title="从该角色移除" aria-label="移除">×</button></div><div class="rcs">${Object.entries(S.b[f]||{}).map(([x,l])=>rc(x,l)).join('')||'<span class="no">未绑定资源</span>'}</div></div>`}).join('');
+    const pk=PK===r?`<div class="pk">${FNS.filter(a=>!has(S,r,a[0])).map(([f,n,m])=>`<button data-act="grant" data-r="${r}" data-f="${f}" style="--mc:${MC[m]}"><i></i>${n}<small>${m}</small></button>`).join('')||'<p class="empty">已拥有全部功能</p>'}</div>`:'';
+    return `<section class="col${L&&!lm?' dim':''}${on('role',r)?' sel':''}" data-r="${r}"><div class="ch" data-act="sel" data-t="role" data-id="${r}"><div><b>${rn}</b>${v.length?'<em class="w">⚠ 冲突</em>':''}<small>${mc} 位成员 · ${gs.length} 个功能</small></div><button class="add${PK===r?' on':''}" data-act="pk" data-r="${r}" title="添加功能" aria-label="添加功能">＋</button></div>${head}<div class="cards">${cards||'<p class="drop">把功能拖到这里</p>'}</div>${pk}</section>`}).join('');
+  return `${lens}<div class="board"><div class="lib" data-drop="lib"><input id="qf" placeholder="搜索功能库" aria-label="搜索功能库"><p class="hint2" style="margin-top:8px">拖到角色列即授予；从角色列拖回这里即移除</p>${lib}</div><div class="cols">${cols}</div></div>`}
+function matrix(){
+  const sx=(t,id)=>A&&A.t===t&&A.id===id?' sel':'';
+  const head=RES.map(([x,n,t,s])=>`<th class="${sx('res',x)}" data-act="sel" data-t="res" data-id="${x}">${n}<small>${t} · ${s}</small></th>`).join('');
+  const body=ROLES.map(([r,rn,mc])=>`<tr><th class="${sx('role',r)}" data-act="sel" data-t="role" data-id="${r}">${rn}${viol(r).length?'<em class="w">⚠</em>':''}<small>${mc} 位成员</small></th>${RES.map(([x])=>{
+    const m=eff(S,r,x)[0],o=eff(B,r,x)[0],v=sv(S,r,x),s=A&&A.t==='cell'&&A.r===r&&A.x===x,ch=m!==o||(m&&v!==sv(B,r,x));
+    return `<td class="l${m}${s?' sel':''}${ch?' chg':''}" data-act="sel" data-t="cell" data-r="${r}" data-x="${x}">${m?`${LV[m]}<small>${sshort(v)}</small><u class="cb" style="width:${Math.max(8,vis(v).length*10)}%"></u>`:'·'}${ch?`<sup>${m!==o?(m>o?'▲':'▼'):'●'}</sup>`:''}</td>`}).join('')}</tr>`).join('');
+  return `<div class="mxw"><p class="hint2">格子 = 角色对资源的「访问级别 · 数据范围」。级别取所有来源功能中的最高者；范围按「角色 × 资源」单独设置，底部细条表示可见数据占比。▲▼ 级别变化，● 范围变化（相对已发布版本）。点击格子编辑。</p><table class="mx"><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody></table></div>`}
+
+const ri=(n,sub,right)=>`<div class="ir"><div><b>${n}</b>${sub?`<small>${sub}</small>`:''}</div><span class="rt">${right||''}</span></div>`;
+const opt=(list,attr,ph)=>list.length?`<select ${attr}><option value="">${ph}</option>${list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`:'';
+const btn=(a,r,f,t)=>`<button class="hb sm" data-act="${a}" data-r="${r}" data-f="${f}">${t}</button>`;
+const via=(r,x)=>eff(S,r,x)[1].map(v=>NM[v]).join('、');
+function insp(){
+  if(!A){const gc=Object.values(S.g).reduce((a,b)=>a+b.length,0),bc=Object.values(S.b).reduce((a,o)=>a+Object.keys(o).length,0);
+    return `<div class="stats"><div><b>${ROLES.length}</b>角色</div><div><b>${FNS.length}</b>功能</div><div><b>${RES.length}</b>资源</div><div><b>${gc}</b>授权</div><div><b>${bc}</b>绑定</div></div>
+    <ol class="steps"><li><b>看板</b>：把功能卡片拖进角色列即授予，拖回左侧功能库即移除；也可点列头的 ＋ 挑选。</li><li><b>透视</b>：顶部选一个资源，立刻看出哪些角色、哪些功能能触达它。</li><li><b>矩阵</b>：从「角色能对资源做什么」出发，点格子看来源，一键增删。</li><li>点选功能或资源，可在此调整它的资源绑定与访问级别。</li><li><b>数据范围</b>：在矩阵里点格子，从「仅本人」到「全公司」选一档，实时预览能看到谁的数据。</li></ol><p class="hint2">有效权限 = 访问级别（能做什么）× 数据范围（对谁的数据）。改动先进入草稿，核对后一次发布。</p>`}
+  if(A.t==='fn'){const f=FM(A.id),us=ROLES.filter(([r])=>has(S,r,A.id)),bd=Object.keys(S.b[A.id]||{});
+    return `<h3>${f[1]}${f[3]?' <em class="rk">高危</em>':''}</h3><p class="hint2">${f[2]}模块 · ${A.id}</p>
+    <h4>资源绑定<small>调整会影响 ${us.length} 个角色</small></h4>${bd.map(x=>ri(NM[x],'',seg(A.id,x))).join('')||'<p class="empty">尚未绑定资源</p>'}${opt(RES.filter(a=>!bd.includes(a[0])).map(a=>[a[0],a[1]]),`data-bf="${A.id}"`,'＋ 绑定资源…')}
+    <h4>已授予角色</h4>${us.map(([r,n])=>ri(n,'',btn('revoke',r,A.id,'移除'))).join('')||'<p class="empty">暂无角色</p>'}${opt(ROLES.filter(([r])=>!has(S,r,A.id)).map(a=>[a[0],a[1]]),`data-gf="${A.id}"`,'＋ 授予角色…')}${f[3]?'<div class="warn">高危功能：授予前请确认审批流程与适用范围</div>':''}`}
+  if(A.t==='role')return `<h3>${NM[A.id]}</h3><h4>有效资源权限</h4>${RES.map(([x,xn])=>{const m=eff(S,A.id,x)[0];return m?ri(xn,'来自：'+via(A.id,x),pill(m)+scTag(A.id,x)):''}).join('')||'<p class="empty">暂无</p>'}
+    <h4>已授予功能</h4>${FNS.filter(a=>has(S,A.id,a[0])).map(a=>ri(a[1],a[2],btn('revoke',A.id,a[0],'移除'))).join('')||'<p class="empty">暂无</p>'}${viol(A.id).map(v=>`<div class="warn">⚠ ${v[2]}</div>`).join('')}`;
+  if(A.t==='res'){const bf=FNS.filter(a=>lv(S,a[0],A.id));
+    return `<h3>${NM[A.id]}</h3><h4>谁能访问</h4>${ROLES.map(([r,n])=>{const m=eff(S,r,A.id)[0];return m?ri(n,'来自：'+via(r,A.id),pill(m)+scTag(r,A.id)):''}).join('')||'<p class="empty">目前没有角色能访问</p>'}
+    <h4>绑定的功能<small>改动影响所有持有该功能的角色</small></h4>${bf.map(a=>ri(a[1],'',seg(a[0],A.id))).join('')||'<p class="empty">暂无</p>'}${opt(FNS.filter(a=>!lv(S,a[0],A.id)).map(a=>[a[0],a[1]]),`data-bx="${A.id}"`,'＋ 绑定功能…')}`}
+  const m=eff(S,A.r,A.x)[0],src=FNS.filter(a=>has(S,A.r,a[0])&&lv(S,a[0],A.x)),can=FNS.filter(a=>!has(S,A.r,a[0])&&lv(S,a[0],A.x)),v=sv(S,A.r,A.x);
+  return `<h3>${NM[A.r]} → ${NM[A.x]}</h3><p>${m?'有效权限 '+pill(m)+scTag(A.r,A.x):'当前没有访问权限'}</p>
+    ${m?`<h4>数据范围<small>能看到谁的数据</small></h4>${scopeUI(A.r,A.x)}<h4>范围预览</h4>${orgViz(v)}`:'<p class="hint2">先授予来源功能，才能设置数据范围。</p>'}
+    <h4>来源功能（已授予）</h4>${src.map(a=>ri(a[1],a[2],pill(lv(S,a[0],A.x))+btn('revoke',A.r,a[0],'移除'))).join('')||'<p class="empty">无</p>'}
+    <h4>可授予（已绑定该资源）</h4>${can.map(a=>ri(a[1],a[2],pill(lv(S,a[0],A.x))+btn('grant',A.r,a[0],'授予'))).join('')||'<p class="empty">没有其他功能绑定该资源；可在资源详情里绑定</p>'}`}
+function risks(){let h='',n=0;
+  ROLES.forEach(([r,rn])=>viol(r).forEach(v=>{n++;h+=`<div class="ir" data-act="sel" data-t="role" data-id="${r}" style="cursor:pointer"><div><b>${rn}</b><small>${v[2]}</small></div><span class="pill l3">冲突</span></div>`}));
+  ROLES.forEach(([r,rn])=>{const hf=FNS.filter(f=>f[3]&&has(S,r,f[0]));if(hf.length)h+=`<div class="ir" data-act="sel" data-t="role" data-id="${r}" style="cursor:pointer"><div><b>${rn}</b><small>持有高危功能：${hf.map(f=>f[1]).join('、')}</small></div><span class="pill l1">关注</span></div>`});
+  ROLES.forEach(([r,rn])=>RES.forEach(([x,xn,tp,s])=>{if(s==='机密'&&eff(S,r,x)[0]&&sk(sv(S,r,x))==='all'){n++;h+=`<div class="ir" data-act="sel" data-t="cell" data-r="${r}" data-x="${x}" style="cursor:pointer"><div><b>${rn}</b><small>对机密资源「${xn}」拥有全公司范围</small></div><span class="pill l3">范围过宽</span></div>`}}));
+  return [h||'<p class="empty">没有发现风险</p>',n]}
+function drawer(){const d=diff(),[rh,rn]=risks();$('#n-df').textContent=d.length||'';$('#n-rk').textContent=rn||'';
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.dt===DT));
+  $('#dr').innerHTML=DT==='in'?insp():DT==='rk'?rh:d.length?d.map(x=>`<div class="df"><i class="${x[0]}">${x[1]}</i><span>${x[2]}</span></div>`).join('')+'<div class="ft"><button class="hb" id="b-ds">放弃全部</button><button class="hb pri" id="b-pb">发布变更</button></div>':'<p class="empty">没有待发布的变更。</p>';
+  $('#b-pub').disabled=!d.length;$('#b-pub').textContent=d.length?`发布 ${d.length} 项变更`:'发布变更';$('#b-un').disabled=!hist.length;$('#b-re').disabled=!fut.length}
+function render(){const fq=document.activeElement&&document.activeElement.id==='qf';
+  $('#work').innerHTML=V==='board'?board():matrix();document.body.classList.remove('drg','rm');
+  const i=$('#qf');if(i){i.value=Qf;if(fq){i.focus();i.setSelectionRange(1e3,1e3)}}
+  document.querySelectorAll('.vs button').forEach(b=>b.classList.toggle('on',b.dataset.v===V));drawer()}
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
+  if(!a){if(e.target.id==='b-pb')pub();if(e.target.id==='b-ds')edit(()=>{S=cl(B)});return}
+  const d=a.dataset;
+  ({grant:()=>setG(d.r,d.f,true),revoke:()=>setG(d.r,d.f,false),lv:()=>setL(d.f,d.x,+d.l),
+    sel:()=>{const n=d.t==='cell'?{t:'cell',r:d.r,x:d.x}:{t:d.t,id:d.id};A=sameA(n)?null:n;DT='in';render()},
+    pk:()=>{PK=PK===d.r?null:d.r;render()},lens:()=>{L=d.x;render()},view:()=>{V=d.v;A=null;render()},scope:()=>setS(d.r,d.x,d.v),dept:()=>togDept(d.r,d.x,d.d)})[d.act]()});
+document.addEventListener('change',e=>{const t=e.target,v=t.value;if(!v)return;
+  if(t.dataset.bf)setL(t.dataset.bf,v,1);if(t.dataset.bx)setL(v,t.dataset.bx,1);if(t.dataset.gf)setG(v,t.dataset.gf,true)});
+document.addEventListener('input',e=>{if(e.target.id==='qf'){Qf=e.target.value;render()}});
+document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-fn]');if(!c)return;DRAG={f:c.dataset.fn,from:c.dataset.from||''};
+  e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain',DRAG.f);document.body.classList.add('drg');document.body.classList.toggle('rm',!!DRAG.from)});
+document.addEventListener('dragend',()=>{DRAG=null;document.body.classList.remove('drg','rm');document.querySelectorAll('.ov').forEach(x=>x.classList.remove('ov'))});
+document.addEventListener('dragover',e=>{const z=e.target.closest('.col,[data-drop]');if(z&&DRAG){e.preventDefault();document.querySelectorAll('.ov').forEach(x=>x!==z&&x.classList.remove('ov'));z.classList.add('ov')}});
+document.addEventListener('drop',e=>{const z=e.target.closest('.col,[data-drop]');if(!z||!DRAG)return;e.preventDefault();const D=DRAG;DRAG=null;
+  if(z.dataset.r){if(has(S,z.dataset.r,D.f))toast('该角色已拥有「'+NM[D.f]+'」');else setG(z.dataset.r,D.f,true)}
+  else if(D.from)setG(D.from,D.f,false);else toast('从角色列拖回这里可移除')});
+document.addEventListener('keydown',e=>{const inp=e.target.matches('input,select');
+  if(e.key==='Escape'&&!inp){A=null;PK=null;render()}
+  if((e.metaKey||e.ctrlKey)&&e.key==='z'&&!inp){e.preventDefault();e.shiftKey?redo():undo()}});
+function undo(){if(hist.length){fut.push(JSON.stringify(S));S=JSON.parse(hist.pop());render()}}
+function redo(){if(fut.length){hist.push(JSON.stringify(S));S=JSON.parse(fut.pop());render()}}
+function pub(){const n=diff().length;if(!n)return;B=cl(S);render();toast('已发布 '+n+' 项变更')}
+$('#b-un').onclick=undo;$('#b-re').onclick=redo;$('#b-pub').onclick=pub;
+$('.tabs').onclick=e=>{const b=e.target.closest('button');if(b){DT=b.dataset.dt;drawer()}};
+render();
+</script></body></html>

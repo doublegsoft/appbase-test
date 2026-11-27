@@ -3,81 +3,64 @@
 // ============================================================================
 
 // ----------------------------------------------------------------------------
-// 1. 系统主页与导航
+// 2. 权限作用域管理模块 (Security Scope)
 // ----------------------------------------------------------------------------
-acm/dashboard:page(module: "acm", title: "访问控制管理系统 (ACM)", main: "true")<
-  modules:button_navigator(title: "系统功能模块")<
-    btn_dept:button(title: "部门机构管理", action: "@acm/dept_list_page"),
-    btn_role:button(title: "角色权限管理", action: "@acm/role_list_page"),
-    btn_perm:button(title: "功能权限管理", action: "@acm/perm_list_page"),
-    btn_user_role:button(title: "用户角色授权", action: "@acm/user_role_list_page")
-  >
->
+acm/security_scope_list_page:page(module: "acm", title: "权限作用域管理")<
 
-// ----------------------------------------------------------------------------
-// 2. 部门管理模块 (Department)
-// ----------------------------------------------------------------------------
-acm/dept_list_page:page(module: "acm", title: "部门管理")<
-
-  dept_criteria:criteria_form(title: "部门查询", data: "department", variable: "{dept_criteria}", cols: "2")<
-    name:text(title: "部门名称", placeholder: "搜索部门名称"),
-    type:select(title: "部门类型", data: "enum[GRP:GROUP('集团'),CMP:COMPANY('公司'),DIV:DIVISION('事业部'),DEP:DEPARTMENT('具体部门'),TEM:TEAM('临时项目组')]")
+  scope_criteria:criteria_form(title: "作用域查询", data: "security_scope", variable: "{scope_criteria}", cols: "2")<
+    name:text(title: "作用域名称", placeholder: "搜索作用域名称"),
+    type:select(title: "作用域类型", data: "enum[GRP:GROUP('集团域'),CMP:COMPANY('公司域'),DIV:DIVISION('事业部域'),DEP:DEPARTMENT('部门域'),TEM:TEAM('项目域'),CST:CUSTOM('自定义域')]"),
+    scope_toolbar:buttons<
+      criteria_search:button(title: "搜索", action: "$scope_table.search"),
+      criteria_reset:button(title: "重置", action: "$scope_criteria.reset"),
+      btn_add_scope:button(title: "新建作用域", action: "#acm/security_scope_form_page")
+    >
   >,
 
-  dept_toolbar:buttons<
-    criteria_search:button(title: "搜索", action: "@dept_table.search"),
-    criteria_reset:button(title: "重置", action: "@dept_criteria.reset"),
-    btn_add_dept:button(title: "新建部门", action: "#acm/dept_form_page")
-  >,
-
-  dept_table:paged_table(title: "部门列表", data: "department?{dept_criteria}")<
-    id:hidden,
-    name:text(title: "部门名称"),
-    type:select(title: "部门类型", data: "enum[GRP:GROUP('集团'),CMP:COMPANY('公司'),DIV:DIVISION('事业部'),DEP:DEPARTMENT('具体部门'),TEM:TEAM('临时项目组')]"),
+  scope_table:paged_table(title: "权限作用域列表", data: "security_scope?{scope_criteria}")<
+    name:text(title: "作用域名称"),
+    type:select(title: "作用域类型", data: "enum[GRP:GROUP('集团域'),CMP:COMPANY('公司域'),DIV:DIVISION('事业部域'),DEP:DEPARTMENT('部门域'),TEM:TEAM('项目域'),CST:CUSTOM('自定义域')]"),
     sort:number(title: "排序值"),
     created_time:date(title: "创建时间"),
-    dept_actions:buttons(title: "操作", width: "180")<
-      edit_dept:button(title: "编辑", action: "#acm/dept_form_page?id"),
-      delete_dept:button(title: "删除", action: "@dept_table.delete")
+    scope_actions:buttons(title: "操作", width: "180")<
+      edit_scope:button(title: "编辑", action: "#acm/security_scope_form_page?id"),
+      delete_scope:button(title: "删除", action: "$scope_table.delete")
     >
   >
 >
 
-acm/dept_form_page:page(module: "acm", title: "编辑部门", data: "department?id")<
-  dept_entry:entry_form(title: "部门信息", data: "department", cols: "2")<
-    id:hidden,
-    name:text(title: "部门名称", required: "true"),
-    parent_id:number(title: "父部门ID"),
-    type:select(title: "部门类型", required: "true", data: "enum[GRP:GROUP('集团'),CMP:COMPANY('公司'),DIV:DIVISION('事业部'),DEP:DEPARTMENT('具体部门'),TEM:TEAM('临时项目组')]"),
-    leader_user_id:number(title: "部门负责人ID"),
+acm/security_scope_form_page:page(module: "acm", title: "编辑权限作用域", data: "security_scope?id")<
+  scope_entry:entry_form(title: "作用域信息", data: "security_scope", cols: "2")<
+    name:text(title: "作用域名称", required: "true"),
+    parent_id:number(title: "父作用域ID"),
+    type:select(title: "作用域类型", required: "true", data: "enum[GRP:GROUP('集团域'),CMP:COMPANY('公司域'),DIV:DIVISION('事业部域'),DEP:DEPARTMENT('部门域'),TEM:TEAM('项目域'),CST:CUSTOM('自定义域')]"),
+    leader_user_id:number(title: "作用域负责人ID"),
     sort:number(title: "排序值"),
-    ancestors:text(title: "祖先节点路径", span: "2")
+    ancestors:text(title: "祖先节点路径", required: "true", span: "2")
   >,
-  dept_form_buttons:buttons<
-    save_dept:button(title: "保存", action: "@dept_entry.save"),
-    close_dept:button(title: "关闭", action: "@acm/dept_form_page.close")
+  scope_form_buttons:buttons<
+    save_scope:button(title: "保存", action: "$scope_entry.save"),
+    close_scope:button(title: "关闭", action: "$self.close")
   >
 >
 
 // ----------------------------------------------------------------------------
-// 3. 角色与权限规则模块 (Role & Data Rule)
+// 3. 角色与资源权限模块 (Role & Resource Permission)
 // ----------------------------------------------------------------------------
 acm/role_list_page:page(module: "acm", title: "角色管理")<
 
   role_criteria:criteria_form(title: "角色查询", data: "role", variable: "{role_criteria}", cols: "3")<
     code:text(title: "角色编码"),
     name:text(title: "角色名称"),
-    status:select(title: "状态", data: "enum[ACT:ACTIVE('启用'),DIS:DISACTIVE('禁用')]")
-  >,
-
-  role_toolbar:buttons<
-    criteria_search:button(title: "搜索", action: "@role_table.search"),
-    criteria_reset:button(title: "重置", action: "@role_criteria.reset"),
-    btn_add_role:button(title: "新建角色", action: "#acm/role_form_page")
+    status:select(title: "状态", data: "enum[ACT:ACTIVE('启用'),DIS:DISACTIVE('禁用')]"),
+    role_toolbar:buttons<
+      criteria_search:button(title: "搜索", action: "$role_table.search"),
+      criteria_reset:button(title: "重置", action: "$role_criteria.reset"),
+      btn_add_role:button(title: "新建角色", action: "#acm/role_form_page")
+    >
   >,
 
   role_table:paged_table(title: "角色列表", data: "role?{role_criteria}")<
-    id:hidden,
     code:text(title: "角色编码"),
     name:text(title: "角色名称"),
     status:select(title: "状态", data: "enum[ACT:ACTIVE('启用'),DIS:DISACTIVE('禁用')]"),
@@ -85,31 +68,29 @@ acm/role_list_page:page(module: "acm", title: "角色管理")<
     role_actions:buttons(title: "操作", width: "220")<
       view_role_detail:button(title: "配置权限", action: "@acm/role_detail_page?id"),
       edit_role:button(title: "编辑", action: "#acm/role_form_page?id"),
-      delete_role:button(title: "删除", action: "@role_table.delete")
+      delete_role:button(title: "删除", action: "$role_table.delete")
     >
   >
 >
 
 acm/role_form_page:page(module: "acm", title: "编辑角色", data: "role?id")<
   role_entry:entry_form(title: "角色信息", data: "role", cols: "2")<
-    id:hidden,
     code:text(title: "角色编码", required: "true"),
     name:text(title: "角色名称", required: "true"),
     status:select(title: "状态", required: "true", data: "enum[ACT:ACTIVE('启用'),DIS:DISACTIVE('禁用')]"),
     description:longtext(title: "描述", span: "2")
   >,
   role_form_buttons:buttons<
-    save_role:button(title: "保存", action: "@role_entry.save"),
-    close_role:button(title: "关闭", action: "@acm/role_form_page.close")
+    save_role:button(title: "保存", action: "$role_entry.save"),
+    close_role:button(title: "关闭", action: "$self.close")
   >
 >
 
-// 角色详情页：整合基本信息、关联的功能权限和数据权限规则
+// 角色详情页：整合基本信息、关联的功能权限和资源权限规则
 acm/role_detail_page:page(module: "acm", title: "角色权限明细", data: "role?id")<
   role_tabs:tabs(title: "权限及范围配置")<
     tab_info:tab(title: "基本信息")<
       role_display:display_form(title: "角色信息", data: "role", cols: "2")<
-        id:hidden,
         code:text(title: "角色编码"),
         name:text(title: "角色名称"),
         status:select(title: "状态", data: "enum[ACT:ACTIVE('启用'),DIS:DISACTIVE('禁用')]"),
@@ -117,19 +98,17 @@ acm/role_detail_page:page(module: "acm", title: "角色权限明细", data: "rol
       >
     >,
     tab_func_perm:tab(title: "功能权限绑定")<
-      role_perm_table:paged_table(title: "已绑定功能权限", data: "functional_permission?{id}")<
-        id:hidden,
+      role_perm_table:paged_table(title: "已绑定功能权限", data: "function_permission?{id}")<
         code:text(title: "权限编码"),
         name:text(title: "权限名称"),
         type:select(title: "权限类型", data: "enum[MN:MENU('菜单'),BT:BUTTON('按钮'),AP:API('接口')]"),
-        path:text(title: "路由路径")
+        path:text(title: "路由接口路径")
       >
     >,
-    tab_data_rule:tab(title: "数据权限规则")<
-      role_data_table:paged_table(title: "数据范围规则", data: "data_permission_rule?{id}")<
-        id:hidden,
+    tab_res_perm:tab(title: "资源权限规则")<
+      role_res_table:paged_table(title: "资源权限规则", data: "resource_permission?{id}")<
         resource_code:text(title: "资源编码"),
-        scope_type:select(title: "数据范围类型", data: "enum[ALL:ALL('全部数据'),OWN:OWNER('仅本人数据'),DEPT:DEPARTMENT('本部门数据'),SUB:SUBDEPT('本部门及子部门数据'),CST:CUSTOM('自定义部门数据')]"),
+        scope_type:select(title: "范围类型", data: "enum[ALL:ALL('全部数据'),OWN:OWNER('仅本人数据'),SCP:CURRENT_SCOPE('当前作用域数据'),SUB:SUB_SCOPE('当前及子作用域数据'),CST:CUSTOM('自定义作用域数据')]"),
         created_time:date(title: "创建时间")
       >
     >
@@ -137,89 +116,120 @@ acm/role_detail_page:page(module: "acm", title: "角色权限明细", data: "rol
 >
 
 // ----------------------------------------------------------------------------
-// 4. 功能权限管理模块 (Functional Permission)
+// 4. 功能权限管理模块 (Function Permission)
 // ----------------------------------------------------------------------------
-acm/perm_list_page:page(module: "acm", title: "权限要素管理")<
+acm/perm_list_page:page(module: "acm", title: "功能权限管理")<
 
-  perm_criteria:criteria_form(title: "权限查询", data: "functional_permission", variable: "{perm_criteria}", cols: "3")<
-    code:text(title: "权限编码"),
-    name:text(title: "权限名称"),
-    type:select(title: "权限类型", data: "enum[MN:MENU('菜单'),BT:BUTTON('按钮'),AP:API('接口')]")
-  >,
-
-  perm_toolbar:buttons<
-    criteria_search:button(title: "搜索", action: "@perm_table.search"),
-    criteria_reset:button(title: "重置", action: "@perm_criteria.reset"),
-    btn_add_perm:button(title: "新建权限", action: "#acm/perm_form_page")
-  >,
-
-  perm_table:paged_table(title: "权限要素列表", data: "functional_permission?{perm_criteria}")<
-    id:hidden,
+  perm_criteria:criteria_form(title: "权限查询", data: "function_permission", variable: "{perm_criteria}", cols: "3")<
     code:text(title: "权限编码"),
     name:text(title: "权限名称"),
     type:select(title: "权限类型", data: "enum[MN:MENU('菜单'),BT:BUTTON('按钮'),AP:API('接口')]"),
-    path:text(title: "接口路径"),
+    perm_toolbar:buttons<
+      criteria_search:button(title: "搜索", action: "$perm_table.search"),
+      criteria_reset:button(title: "重置", action: "$perm_criteria.reset"),
+      btn_add_perm:button(title: "新建权限", action: "#acm/perm_form_page")
+    >
+  >,
+
+  perm_table:paged_table(title: "功能权限列表", data: "function_permission?{perm_criteria}")<
+    code:text(title: "权限编码"),
+    name:text(title: "权限名称"),
+    type:select(title: "权限类型", data: "enum[MN:MENU('菜单'),BT:BUTTON('按钮'),AP:API('接口')]"),
+    path:text(title: "路由接口路径"),
     method:select(title: "HTTP方法", data: "enum[GET:GET('获取'),POST:POST('新增'),PUT:PUT('修改'),DEL:DELETE('删除'),ALL:ALL('全部')]"),
     perm_actions:buttons(title: "操作", width: "180")<
       edit_perm:button(title: "编辑", action: "#acm/perm_form_page?id"),
-      delete_perm:button(title: "删除", action: "@perm_table.delete")
+      delete_perm:button(title: "删除", action: "$perm_table.delete")
     >
   >
 >
 
-acm/perm_form_page:page(module: "acm", title: "编辑权限要素", data: "functional_permission?id")<
-  perm_entry:entry_form(title: "权限信息", data: "functional_permission", cols: "2")<
-    id:hidden,
+acm/perm_form_page:page(module: "acm", title: "编辑功能权限", data: "function_permission?id")<
+  perm_entry:entry_form(title: "权限信息", data: "function_permission", cols: "2")<
     parent_id:number(title: "父权限ID"),
     code:text(title: "权限编码", required: "true"),
     name:text(title: "权限名称", required: "true"),
     type:select(title: "权限类型", required: "true", data: "enum[MN:MENU('菜单'),BT:BUTTON('按钮'),AP:API('接口')]"),
-    path:text(title: "路由路径", span: "2"),
+    path:text(title: "路由接口路径", span: "2"),
     method:select(title: "HTTP方法", data: "enum[GET:GET('获取'),POST:POST('新增'),PUT:PUT('修改'),DEL:DELETE('删除'),ALL:ALL('全部')]"),
     sort:number(title: "排序")
   >,
   perm_form_buttons:buttons<
-    save_perm:button(title: "保存", action: "@perm_entry.save"),
-    close_perm:button(title: "关闭", action: "@acm/perm_form_page.close")
+    save_perm:button(title: "保存", action: "$perm_entry.save"),
+    close_perm:button(title: "关闭", action: "$acm/perm_form_page.close")
   >
 >
 
 // ----------------------------------------------------------------------------
-// 5. 用户授权关系模块 (User Role Assignment)
+// 5. 用户角色关联模块 (User Role Assignment)
 // ----------------------------------------------------------------------------
-acm/user_role_list_page:page(module: "acm", title: "用户授权管理")<
+acm/user_role_list_page:page(module: "acm", title: "用户角色关联管理")<
 
   user_role_criteria:criteria_form(title: "授权查询", data: "user_role", variable: "{user_role_criteria}", cols: "2")<
     user_id:number(title: "用户ID"),
-    role_id:select(title: "角色")
+    role_id:select(title: "角色", data: "enum[role(id, name)]"),
+    user_role_toolbar:buttons<
+      criteria_search:button(title: "查询", action: "$user_role_table.search"),
+      criteria_reset:button(title: "重置", action: "$user_role_criteria.reset"),
+      btn_add_user_role:button(title: "新增授权", action: "#acm/user_role_form_page")
+    >
   >,
 
-  user_role_toolbar:buttons<
-    criteria_search:button(title: "查询", action: "@user_role_table.search"),
-    criteria_reset:button(title: "重置", action: "@user_role_criteria.reset"),
-    btn_add_user_role:button(title: "新增授权", action: "#acm/user_role_form_page")
-  >,
-
-  user_role_table:paged_table(title: "用户授权列表", data: "user_role?{user_role_criteria}")<
-    id:hidden,
+  user_role_table:paged_table(title: "用户角色关联列表", data: "user_role?{user_role_criteria}")<
     user_id:number(title: "用户ID"),
-    role_id:select(title: "所属角色"),
-    scope_department_id:select(title: "作用部门限制"),
+    role_id:select(title: "角色", data: "enum[role(id, name)]"),
+    scope_id:select(title: "生效作用域", data: "enum[security_scope(id, name)]"),
     user_role_actions:buttons(title: "操作", width: "120")<
-      revoke_role:button(title: "取消授权", action: "@user_role_table.delete")
+      revoke_role:button(title: "取消授权", action: "$user_role_table.delete")
     >
   >
 >
 
-acm/user_role_form_page:page(module: "acm", title: "新增用户授权", data: "user_role?id")<
+acm/user_role_form_page:page(module: "acm", title: "新增用户角色关联", data: "user_role")<
   user_role_entry:entry_form(title: "授权信息", data: "user_role", cols: "2")<
-    id:hidden,
     user_id:number(title: "用户ID", required: "true"),
-    role_id:select(title: "所属角色", required: "true"),
-    scope_department_id:select(title: "作用部门限制")
+    role_id:select(title: "角色", required: "true", data: "enum[role(id, name)]"),
+    scope_id:select(title: "生效作用域", data: "enum[security_scope(id, name)]")
   >,
   user_role_form_buttons:buttons<
-    save_user_role:button(title: "保存", action: "@user_role_entry.save"),
-    close_user_role:button(title: "关闭", action: "@acm/user_role_form_page.close")
+    save_user_role:button(title: "保存", action: "$user_role_entry.save"),
+    close_user_role:button(title: "关闭", action: "$acm/user_role_form_page.close")
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 6. 用户作用域关联模块 (User Security Scope)
+// ----------------------------------------------------------------------------
+acm/user_scope_list_page:page(module: "acm", title: "用户作用域管理")<
+
+  user_scope_criteria:criteria_form(title: "用户作用域查询", data: "user_security_scope", variable: "{user_scope_criteria}", cols: "2")<
+    user_id:number(title: "用户ID"),
+    scope_id:select(title: "作用域", data: "enum[security_scope(id, name)]"),
+    user_scope_toolbar:buttons<
+      criteria_search:button(title: "查询", action: "$user_scope_table.search"),
+      criteria_reset:button(title: "重置", action: "$user_scope_criteria.reset"),
+      btn_add_user_scope:button(title: "新增关联", action: "#acm/user_scope_form_page")
+    >
+  >,
+
+  user_scope_table:paged_table(title: "用户作用域列表", data: "user_security_scope?{user_scope_criteria}")<
+    user_id:number(title: "用户ID"),
+    scope_id:select(title: "作用域", data: "enum[security_scope(id, name)]"),
+    is_primary:select(title: "是否主作用域", data: "enum[Y:YES('是'),N:NO('否')]"),
+    user_scope_actions:buttons(title: "操作", width: "120")<
+      delete_user_scope:button(title: "移除", action: "$user_scope_table.delete")
+    >
+  >
+>
+
+acm/user_scope_form_page:page(module: "acm", title: "新增用户作用域关联", data: "user_security_scope")<
+  user_scope_entry:entry_form(title: "关联信息", data: "user_security_scope", cols: "2")<
+    user_id:number(title: "用户ID", required: "true"),
+    scope_id:select(title: "作用域", required: "true", data: "enum[security_scope(id, name)]"),
+    is_primary:select(title: "是否主作用域", required: "true", data: "enum[Y:YES('是'),N:NO('否')]")
+  >,
+  user_scope_form_buttons:buttons<
+    save_user_scope:button(title: "保存", action: "$user_scope_entry.save"),
+    close_user_scope:button(title: "关闭", action: "$acm/user_scope_form_page.close")
   >
 >

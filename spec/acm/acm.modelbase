@@ -1,3 +1,4 @@
+@module(name='acm', note='access control management')
 @persistence(name='tn_acm_secscp')
 @name(label='权限作用域', plural='security_scopes')
 security_scope<
@@ -212,4 +213,107 @@ role_resource_permission<
   @persistence(name='respermid')
   @name(label='资源权限ID')
   resource_permission!!: &resource_permission(id)
+>
+
+// 对应控制台未发布的草稿 S（采用「正本结构化表 + 草稿JSON快照」方案）
+@persistence(name='tn_acm_plcdft')
+@name(label='权限策略草稿', plural='policy_drafts')
+policy_draft<
+
+  @persistence(name='dftid')
+  @name(label='草稿ID')
+  id!!: long,
+
+  @persistence(name='bsverid')
+  @name(label='基线版本ID')
+  @version
+  base_version_id!: long,
+
+  @persistence(name='dftpld')
+  @name(label='草稿全量JSON快照')
+  draft_payload!: string(4000),
+
+  @persistence(name='updby')
+  @name(label='最后编辑人ID')
+  updated_by: long,
+
+  @persistence(name='updtm')
+  @name(label='更新时间')
+  updated_time: datetime
+>
+
+// 对应控制台 VERS（已发布历史版本，支持对比 diff 与回滚载入草稿）
+@persistence(name='tn_acm_plcver')
+@name(label='权限策略版本', plural='policy_versions')
+policy_version<
+
+  @persistence(name='verid')
+  @name(label='版本ID')
+  id!!: long,
+
+  @persistence(name='verno')
+  @name(label='版本号')
+  version_no!: string(32),
+
+  @persistence(name='rlsnt')
+  @name(label='变更说明')
+  release_note!: string(500),
+
+  @persistence(name='snppld')
+  @name(label='策略全量JSON快照')
+  snapshot_payload!: string(4000),
+
+  @persistence(name='dffsmry')
+  @name(label='变更差异摘要')
+  diff_summary: string(4000),
+
+  @persistence(name='iscur')
+  @name(label='是否当前线上版本')
+  is_current!: enum[Y:YES('是'),N:NO('否')],
+
+  @persistence(name='pubby')
+  @name(label='发布人ID')
+  published_by!: long,
+
+  @persistence(name='pubtm')
+  @name(label='发布时间')
+  published_time!: datetime
+>
+
+// 对应控制台 LOG（全量操作审计日志）
+@persistence(name='tn_acm_audlog')
+@name(label='权限审计日志', plural='audit_logs')
+policy_audit_log<
+
+  @persistence(name='logid')
+  @name(label='日志ID')
+  id!!: long,
+
+  @persistence(name='oprid')
+  @name(label='操作人ID')
+  operator_id!: long,
+
+  @persistence(name='oprnm')
+  @name(label='操作人名称')
+  operator_name!: string(100),
+
+  @persistence(name='acttyp')
+  @name(label='动作类型')
+  action_type!: enum[PUB:PUBLISH('发布版本'),RBK:ROLLBACK('版本回滚'),ASG:ASSIGN('分配角色'),RVK:REVOKE('移除角色'),APV:APPROVE('审批通过'),REJ:REJECT('审批驳回'),RCV:REVIEW_REVOKE('复核回收')],
+
+  @persistence(name='tgttyp')
+  @name(label='目标对象类型')
+  target_type: string(50),
+
+  @persistence(name='tgtid')
+  @name(label='目标对象ID')
+  target_id: string(64),
+
+  @persistence(name='smry')
+  @name(label='操作明细')
+  summary!: string(500),
+
+  @persistence(name='crttm')
+  @name(label='操作时间')
+  created_time!: datetime
 >
