@@ -7,9 +7,9 @@ export TATABASE_JAR=/Users/christian/export/opt/tatabase/protosys-plugin-tatabas
 
 export OUTPUT_ROOT=out
 
-export SPEC=aam
-export APPNAME=aam
-export NAMESPACE=dd
+export SPEC=bfr
+export APPNAME=bfr
+export NAMESPACE=bfr
 export MOBELBASE_MODEL=spec/$SPEC/$SPEC.modelbase
 export GUIDBASE_MODEL=spec/$SPEC/$SPEC@desktop.guidbase
 export PROJECT_ROOT=$OUTPUT_ROOT/"$SPEC"@bnrlike-1.x
@@ -47,7 +47,7 @@ java -jar $GUIDBASE_JAR \
 \[\],\
 \"designSystem\":\"bnrlike\",\
 \"modules\":\
-\{\"aam\":\"自动化任务\"\}\
+\{\"bfr\":\"业财对账\"\}\
 \} 2>&1
 done
 

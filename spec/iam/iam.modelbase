@@ -1,5 +1,63 @@
-@module(name='acm', note='access control management')
-@persistence(name='tn_acm_secscp')
+@module(name='iam', text='identity and access management')
+
+@persistence(name='tn_iam_usr')
+@name(label='用户', plural='users')
+user<
+
+  @persistence(name='usrid')
+  @name(label='用户ID')
+  id!!: long,
+
+  @persistence(name='usrnm')
+  @name(label='登录账号')
+  username!+: string(64),
+
+  @persistence(name='dspnm')
+  @name(label='用户姓名')
+  display_name!: string(100),
+
+  @persistence(name='empno')
+  @name(label='工号')
+  employee_no+: string(64),
+
+  @persistence(name='usrtyp')
+  @name(label='用户类型')
+  type!: enum[EMP:EMPLOYEE('内部员工'),EXT:EXTERNAL('外部协作'),SVC:SERVICE_ACCOUNT('服务账号')],
+
+  @persistence(name='pwdhsh')
+  @name(label='密码哈希')
+  password_hash: string(128),
+
+  @persistence(name='eml')
+  @name(label='邮箱')
+  email+: string(128),
+
+  @persistence(name='phn')
+  @name(label='手机号')
+  phone: string(32),
+
+  @persistence(name='stus')
+  @name(label='状态')
+  status!: enum[ACT:ACTIVE('启用'),LCK:LOCKED('锁定'),DIS:DISACTIVE('禁用'),RES:RESIGNED('已离职')],
+
+  @persistence(name='pwdchgtm')
+  @name(label='密码修改时间')
+  password_changed_time: datetime,
+
+  @persistence(name='lstlgntm')
+  @name(label='最后登录时间')
+  last_login_time: datetime,
+
+  @persistence(name='crttm')
+  @name(label='创建时间')
+  created_time: datetime,
+
+  @persistence(name='updtm')
+  @name(label='更新时间')
+  updated_time: datetime
+>
+
+@persistence(name='tn_iam_secscp')
 @name(label='权限作用域', plural='security_scopes')
 security_scope<
 
@@ -7,13 +65,9 @@ security_scope<
   @name(label='作用域ID')
   id!!: long,
 
-  @persistence(name='prntid')
-  @name(label='父作用域ID')
-  parent_id: long,
-
-  @persistence(name='ancs')
-  @name(label='祖先节点路径')
-  ancestors!: string(500),
+  @persistence(name='secscpcd')
+  @name(label='作用域编码')
+  code!+: string(50),
 
   @persistence(name='secscpnm')
   @name(label='作用域名称')
@@ -24,8 +78,8 @@ security_scope<
   type!: enum[GRP:GROUP('集团域'),CMP:COMPANY('公司域'),DIV:DIVISION('事业部域'),DEP:DEPARTMENT('部门域'),TEM:TEAM('项目域'),CST:CUSTOM('自定义域')],
 
   @persistence(name='ldrusrid')
-  @name(label='作用域负责人ID')
-  leader_user_id: long,
+  @name(label='作用域负责人')
+  leader_user: &user(id),
 
   @persistence(name='srt')
   @name(label='排序值')
@@ -40,7 +94,7 @@ security_scope<
   updated_time: datetime
 >
 
-@persistence(name='tn_acm_rl')
+@persistence(name='tn_iam_rl')
 @name(label='角色', plural='roles')
 role<
 
@@ -71,18 +125,31 @@ role<
   @persistence(name='updtm')
   @name(label='更新时间')
   updated_time: datetime,
-  
-  @conjunction(object='role_function_permission')
+
+  @conjunction(
+    object='role_function_permission',
+    source_object='role',
+    source_attribute='id',
+    target_object='function_permission',
+    target_attribute='id'
+  )
   @name(label='功能', singular='function')
   functions: &function_permission(id)[],
-  
-  @conjunction(object='role_resource_permission')
+
+  @conjunction(
+    object='role_resource_permission',
+    source_object='role',
+    source_attribute='id',
+    target_object='resource_permission',
+    target_attribute='id'
+  )
   @name(label='资源', singular='resource')
   resources: &resource_permission(id)[]
 >
 
-@persistence(name='tn_acm_funcperm')
+@persistence(name='tn_iam_funcperm')
 @name(label='功能权限', plural='function_permissions')
+@tree
 function_permission<
 
   @persistence(name='permid')
@@ -90,8 +157,8 @@ function_permission<
   id!!: long,
 
   @persistence(name='prntid')
-  @name(label='父权限ID')
-  parent_id: long,
+  @name(label='父权限')
+  parent: &function_permission(id),
 
   @persistence(name='permcd')
   @name(label='权限编码')
@@ -126,25 +193,70 @@ function_permission<
   updated_time: datetime
 >
 
-@persistence(name='tn_acm_resperm')
+@persistence(name='tn_iam_resperm')
 @name(label='资源权限', plural='resource_permissions')
+@tree
 resource_permission<
 
   @persistence(name='respermid')
   @name(label='资源权限ID')
   id!!: long,
 
-  @persistence(name='rlid')
-  @name(label='角色ID')
-  role_id!: long,
+  @persistence(name='prntid')
+  @name(label='父资源权限')
+  parent: &resource_permission(id),
+
+  @persistence(name='respermcd')
+  @name(label='资源权限编码')
+  code!+: string(100),
+
+  @persistence(name='respermnm')
+  @name(label='资源权限名称')
+  name!: string(100),
 
   @persistence(name='rescd')
   @name(label='资源编码')
   resource_code!: string(50),
 
+  @persistence(name='restyp')
+  @name(label='资源粒度')
+  resource_type!: enum[ROW:ROW('行级数据'),COL:COLUMN('列级字段'),OBJ:OBJECT('对象实例')],
+
+  @persistence(name='act')
+  @name(label='操作动作')
+  action!: enum[RD:READ('读取'),WR:WRITE('写入'),DL:DELETE('删除'),EX:EXPORT('导出'),ALL:ALL('全部')],
+
+  @persistence(name='efct')
+  @name(label='授权效果')
+  effect!: enum[ALW:ALLOW('允许'),DNY:DENY('拒绝')],
+
   @persistence(name='scptyp')
-  @name(label='范围类型')
-  scope_type!: enum[ALL:ALL('全部数据'),OWN:OWNER('仅本人数据'),SCP:CURRENT_SCOPE('当前作用域数据'),SUB:SUB_SCOPE('当前及子作用域数据'),CST:CUSTOM('自定义作用域数据')],
+  @name(label='数据范围类型')
+  scope_type: enum[ALL:ALL('全部数据'),OWN:OWNER('仅本人数据'),SCP:CURRENT_SCOPE('当前作用域数据'),CST:CUSTOM('自定义作用域数据')],
+
+  @persistence(name='fldnm')
+  @name(label='目标字段名')
+  field_name: string(100),
+
+  @persistence(name='fldmd')
+  @name(label='字段控制模式')
+  field_mode: enum[VIS:VISIBLE('可见'),RO:READONLY('只读'),MSK:MASKED('脱敏'),HID:HIDDEN('隐藏')],
+
+  @persistence(name='cndexpr')
+  @name(label='条件表达式')
+  condition_expr: string(1000),
+
+  @persistence(name='descr')
+  @name(label='描述')
+  description: string(500),
+
+  @persistence(name='stus')
+  @name(label='状态')
+  status!: enum[ACT:ACTIVE('启用'),DIS:DISACTIVE('禁用')],
+
+  @persistence(name='srt')
+  @name(label='排序')
+  sort: int,
 
   @persistence(name='crttm')
   @name(label='创建时间')
@@ -155,41 +267,41 @@ resource_permission<
   updated_time: datetime
 >
 
-@persistence(name='tv_acm_usrsecscp')
+@persistence(name='tv_iam_usrsecscp')
 @name(label='用户作用域关联', plural='user_security_scopes')
 user_security_scope<
 
   @persistence(name='usrid')
-  @name(label='用户ID')
-  user_id!!: long,
+  @name(label='用户')
+  user!!: &user(id),
 
   @persistence(name='secscpid')
-  @name(label='作用域ID')
-  scope_id!!: long,
+  @name(label='作用域')
+  scope!!: &security_scope(id),
 
   @persistence(name='ispri')
   @name(label='是否主作用域')
-  is_primary!: enum[Y:YES('是'),N:NO('否')]
+  is_primary! = Y: enum[Y:YES('是'),N:NO('否')]
 >
 
-@persistence(name='tv_acm_usrrl')
+@persistence(name='tv_iam_usrrl')
 @name(label='用户角色关联', plural='user_roles')
 user_role<
 
   @persistence(name='usrid')
-  @name(label='用户ID')
-  user_id!!: long,
+  @name(label='用户')
+  user!!: &user(id),
 
   @persistence(name='rlid')
-  @name(label='角色ID')
-  role_id!!: long,
+  @name(label='角色')
+  role!!: &role(id),
 
   @persistence(name='secscpid')
-  @name(label='生效作用域ID')
-  scope_id: long
+  @name(label='生效作用域')
+  scope: &security_scope(id)
 >
 
-@persistence(name='tx_acm_rlfuncperm')
+@persistence(name='tx_iam_rlfuncperm')
 @name(label='角色功能权限关联', plural='role_function_permissions')
 role_function_permission<
 
@@ -199,24 +311,24 @@ role_function_permission<
 
   @persistence(name='funcpermid')
   @name(label='功能权限ID')
-  function_permission!!: &function_permission(id)
+  function!!: &function_permission(id)
 >
 
-@persistence(name='tx_acm_rlresperm')
+@persistence(name='tx_iam_rlresperm')
 @name(label='资源权限作用域关联', plural='role_resource_permissions')
 role_resource_permission<
 
   @persistence(name='rlid')
   @name(label='角色ID')
   role!!: &role(id),
-  
+
   @persistence(name='respermid')
   @name(label='资源权限ID')
-  resource_permission!!: &resource_permission(id)
+  resource!!: &resource_permission(id)
 >
 
-// 对应控制台未发布的草稿 S（采用「正本结构化表 + 草稿JSON快照」方案）
-@persistence(name='tn_acm_plcdft')
+// 对应控制台未发布的草稿（采用「正本结构化表 + 草稿JSON快照」方案）
+@persistence(name='tn_iam_plcdft')
 @name(label='权限策略草稿', plural='policy_drafts')
 policy_draft<
 
@@ -234,8 +346,8 @@ policy_draft<
   draft_payload!: string(4000),
 
   @persistence(name='updby')
-  @name(label='最后编辑人ID')
-  updated_by: long,
+  @name(label='最后编辑人')
+  updated_by: &user(id),
 
   @persistence(name='updtm')
   @name(label='更新时间')
@@ -243,7 +355,7 @@ policy_draft<
 >
 
 // 对应控制台 VERS（已发布历史版本，支持对比 diff 与回滚载入草稿）
-@persistence(name='tn_acm_plcver')
+@persistence(name='tn_iam_plcver')
 @name(label='权限策略版本', plural='policy_versions')
 policy_version<
 
@@ -272,8 +384,8 @@ policy_version<
   is_current!: enum[Y:YES('是'),N:NO('否')],
 
   @persistence(name='pubby')
-  @name(label='发布人ID')
-  published_by!: long,
+  @name(label='发布人')
+  published_by!: &user(id),
 
   @persistence(name='pubtm')
   @name(label='发布时间')
@@ -281,14 +393,16 @@ policy_version<
 >
 
 // 对应控制台 LOG（全量操作审计日志）
-@persistence(name='tn_acm_audlog')
+@persistence(name='tn_iam_audlog')
 @name(label='权限审计日志', plural='audit_logs')
+@ledger
 policy_audit_log<
 
   @persistence(name='logid')
   @name(label='日志ID')
   id!!: long,
 
+  // 审计日志保留操作人ID与姓名快照，不建强外键
   @persistence(name='oprid')
   @name(label='操作人ID')
   operator_id!: long,
@@ -315,5 +429,52 @@ policy_audit_log<
 
   @persistence(name='crttm')
   @name(label='操作时间')
-  created_time!: datetime
+  created_time: datetime
+>
+
+// ============================================================================
+// 在线用户聚合对象
+// ============================================================================
+@name(label='在线用户', plural='online_users')
+@cache
+online_user<
+
+  @name(label='用户信息')
+  user!!: &user(id),
+
+  @conjunction(
+    source_object='user',
+    source_attribute='id',
+    target_object='user_security_scope',
+    target_attribute='scope'
+  )
+  @name(label='所属作用域', singular='scope')
+  scopes: &security_scope(id)[],
+
+  @conjunction(
+    source_object='user',
+    source_attribute='id',
+    target_object='user_role',
+    target_attribute='role'
+  )
+  @name(label='拥有角色', singular='role')
+  roles: &role(id)[],
+
+  @conjunction(
+    source_object='role',
+    source_attribute='id',
+    target_object='role_function_permission',
+    target_attribute='function'
+  )
+  @name(label='功能权限', singular='function')
+  functions: &function_permission(id)[],
+
+  @conjunction(
+    source_object='role',
+    source_attribute='id',
+    target_object='role_resource_permission',
+    target_attribute='resource'
+  )
+  @name(label='资源权限', singular='resource')
+  resources: &resource_permission(id)[]
 >

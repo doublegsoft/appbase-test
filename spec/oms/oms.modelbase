@@ -3,9 +3,10 @@
 // ============================================================================
 
 // 1. 组织实体（集团、大区、子公司、分公司）
+// permission相当于权限提供者
 @persistence(name='tn_oms_org')
 @name(label='组织', plural='organizations')
-@tenant
+@tree
 organization<
 
   @persistence(name='orgid')
@@ -60,6 +61,7 @@ organization<
 // 2. 正式部门实体（归属于 organization 的树形职能部门）
 @persistence(name='tn_oms_dept')
 @name(label='部门', plural='departments')
+@tree
 department<
 
   @persistence(name='deptid')
@@ -123,10 +125,9 @@ department_manager<
   @name(label='部门ID')
   department!!: &department(id),
 
-  @persistence(name='empid')
+  @persistence(name='mgrid')
   @name(label='管理员工ID')
-  @permission(type='owner')
-  employee!!: &employee(id),
+  manager!!: &employee(id),
 
   @persistence(name='mgrrl')
   @name(label='管理角色')
@@ -134,7 +135,8 @@ department_manager<
 
   @persistence(name='efffrm')
   @name(label='任职开始时间')
-  @effective
+  @inception
+  @duration
   effective_from: datetime,
 
   @persistence(name='effto')
@@ -163,6 +165,11 @@ employee<
   @persistence(name='empno')
   @name(label='工号')
   emp_no!: string(50),
+  
+  @persistence(name='bdt')
+  @name(label='出生日期')
+  @duration
+  birthdate!: date,
 
   @persistence(name='empnm')
   @name(label='姓名')
@@ -177,11 +184,6 @@ employee<
   @name(label='主归属部门ID')
   @permission
   department!: &department(id),
-
-  @persistence(name='mgrempid')
-  @name(label='直属上级员工')
-  @permission
-  manager: &employee(id),
 
   @persistence(name='jobttl')
   @name(label='职位/岗位')
@@ -210,6 +212,10 @@ employee<
   @persistence(name='updtm')
   @name(label='更新时间')
   updated_time: datetime,
+  
+  @persistence(name='sta')
+  @name(label='系统状态')
+  state: enum[E:ENABLED('有效'),D:DISABLED('实效')],
 
   // 显式体现：一个员工可以管理多个部门（例如某总监人事关系在总部，同时兼管华东销售部和华南销售部）
   @conjunction(object='department_manager')
@@ -228,10 +234,12 @@ team<
 
   @persistence(name='orgid')
   @name(label='牵头组织ID(跨组织可空)')
+  @permission
   organization: &organization(id),
 
   @persistence(name='deptid')
   @name(label='牵头部门ID(跨部门可空)')
+  @permission
   department: &department(id),
 
   @persistence(name='tmcd')
@@ -254,10 +262,12 @@ team<
 
   @persistence(name='efffrm')
   @name(label='生效时间')
+  @inception
   effective_from: datetime,
 
   @persistence(name='effto')
   @name(label='预计解散时间')
+  @expiry
   effective_to: datetime,
 
   @persistence(name='descr')
@@ -318,7 +328,8 @@ member<
 
   @persistence(name='jntm')
   @name(label='加入时间')
-  @effective
+  @inception
+  @duration
   joined_time: datetime,
 
   @persistence(name='exptm')
@@ -326,10 +337,14 @@ member<
   @expiry
   expired_time: datetime,
 
-  @persistence(name='stus')
+  @persistence(name='sts')
   @name(label='状态')
   status!: enum[ACT:ACTIVE('有效'),INA:INACTIVE('已退出/过期')],
 
+  @persistence(name='sta')
+  @name(label='系统状态')
+  state: enum[E:ENABLED('有效'),D:DISABLED('实效')],
+  
   @persistence(name='crttm')
   @name(label='创建时间')
   created_time: datetime,

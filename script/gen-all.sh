@@ -1,5 +1,5 @@
-./script/aam/gen-aam.sh
-./script/acm/gen-acm.sh
+./script/iam/gen-iam.sh
+./script/wla/gen-wla.sh
 ./script/cce/gen-cce.sh
 ./script/bpe/gen-bpe.sh
 ./script/cca/gen-cca.sh

@@ -7,8 +7,8 @@ export PROJBASE_JAR=/Users/christian/export/opt/projbase/protosys-plugin-projbas
 
 export OUTPUT_ROOT=out
 
-export SPEC=aam
-export APPNAME=aam
+export SPEC=bfr
+export APPNAME=bfr
 export NAMESPACE=biz.doublegsoft
 export MOBELBASE_MODEL=spec/$SPEC/$SPEC.modelbase
 export USEBASE_MODEL=spec/$SPEC/$SPEC.usebase
@@ -19,7 +19,7 @@ export PROJECT_ROOT=$OUTPUT_ROOT/"$SPEC"-2.x
 ##                                                                            ##
 ################################################################################
 REPOS=("java-poco@gfc-1.x" "java-util@gfc-1.x" \
-  "java-dto@gfc-2.x" "java-dtokit@gfc-1.x" \
+  "java-dto@gfc-2.x" "java-dtokit@gfc-1.x" "java-dsa@std-1.x" \
   "java-orm@mybatis-1.x" "java-orm@mybatis-2.x" "java-orm@rdbms-1.x" \
   "java-mvc@spring-2.x" "java-tx@gfc-1.x" "java-tx@jakarta-2.x")
 
@@ -54,36 +54,36 @@ done
 ##                                USEBASE (JAVA)                              ##
 ##                                                                            ##
 ################################################################################
-REPOS=("java-tx@spring-1.x" "java-mvc@spring-1.x" "java-dto@gfc-2.x")
-
-for repo in "${REPOS[@]}"
-do
-
-export TEMPLATE_ROOT=$USEBASE_DATA_ROOT/java/$repo
-
-java -jar $USEBASE_JAR \
---modelbase=$MOBELBASE_MODEL \
---usebase=$USEBASE_MODEL \
---template-root=$TEMPLATE_ROOT \
---output-root=$PROJECT_ROOT \
---license=LICENSE \
---globals=\
-\{\
-\"application\":\"$APPNAME\",\
-\"namespace\":\"$NAMESPACE\",\
-\"artifact\":\"$APPNAME\",\
-\"version\":\"1.0.0\",\
-\"description\":\"\",\
-\"naming\":\"com.doublegsoft.jcommons.programming.java.JavaConventions\",\
-\"globalNamingConvention\":\"com.doublegsoft.jcommons.programming.java.JavaNamingConvention\",\
-\"language\":\"java\",\
-\"imports\":\
-\[\],\
-\"dependencies\":\
-\[\]\
-\} 2>&1
-
-done
+#REPOS=("java-tx@spring-1.x" "java-mvc@spring-1.x" "java-dto@gfc-2.x")
+#
+#for repo in "${REPOS[@]}"
+#do
+#
+#export TEMPLATE_ROOT=$USEBASE_DATA_ROOT/java/$repo
+#
+#java -jar $USEBASE_JAR \
+#--modelbase=$MOBELBASE_MODEL \
+#--usebase=$USEBASE_MODEL \
+#--template-root=$TEMPLATE_ROOT \
+#--output-root=$PROJECT_ROOT \
+#--license=LICENSE \
+#--globals=\
+#\{\
+#\"application\":\"$APPNAME\",\
+#\"namespace\":\"$NAMESPACE\",\
+#\"artifact\":\"$APPNAME\",\
+#\"version\":\"1.0.0\",\
+#\"description\":\"\",\
+#\"naming\":\"com.doublegsoft.jcommons.programming.java.JavaConventions\",\
+#\"globalNamingConvention\":\"com.doublegsoft.jcommons.programming.java.JavaNamingConvention\",\
+#\"language\":\"java\",\
+#\"imports\":\
+#\[\],\
+#\"dependencies\":\
+#\[\]\
+#\} 2>&1
+#
+#done
 
 
 ################################################################################

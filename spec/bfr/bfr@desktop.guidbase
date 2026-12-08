@@ -1,0 +1,371 @@
+// ============================================================================
+// 模块：bfr (Business-Finance Reconciliation - 三方对账工作台)
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 1. 首页工作台：对账批次列表页（对应 HTML：对账批次视图）
+// ----------------------------------------------------------------------------
+bfr/batch_list_page:page(title: "对账批次")<
+  batch_criteria:criteria_form(title: "批次筛选", data: "reconciliation_batch", variable: "{batch_criteria}", cols: "4")<
+    bill_date:date(title: "账期"),
+    channel_code:select(title: "渠道", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    batch_no:text(title: "批次号", placeholder: "请输入批次号"),
+    status:select(title: "批次状态", data: "enum[WT:WAITING('待对账'),PR:PROCESSING('对账中'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异'),FL:FAILED('对账失败')]"),
+    batch_toolbar:buttons<
+      btn_search:button(title: "查询", action: "$batch_table.search"),
+      btn_reset:button(title: "重置", action: "$batch_criteria.reset"),
+      btn_import:button(title: "导入三方账单", action: "#bfr/batch_import_page")
+    >
+  >,
+
+  batch_table:paged_table(title: "对账批次列表", data: "reconciliation_batch?{batch_criteria}")<
+    batch_no:text(title: "批次号"),
+    channel_code:select(title: "渠道", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    bill_date:date(title: "账期"),
+    status:select(title: "批次状态", data: "enum[WT:WAITING('待对账'),PR:PROCESSING('对账中'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异'),FL:FAILED('对账失败')]"),
+    local_total_count:number(title: "我方笔数", unit: "笔"),
+    local_total_amount:number(title: "我方金额"),
+    external_total_count:number(title: "三方笔数", unit: "笔"),
+    external_total_amount:number(title: "三方金额"),
+    matched_count:number(title: "平账笔数", unit: "笔"),
+    discrepancy_count:number(title: "差异笔数", unit: "笔"),
+    row_actions:buttons(title: "操作", width: "160")<
+      btn_detail:button(title: "进入对账", action: "@bfr/batch_detail_page?id"),
+      btn_edit:button(title: "编辑", action: "#bfr/batch_import_page?id")
+    >
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 1.1 独立页面（弹窗渲染）：导入三方账单 / 批次维护（对应 HTML：导入三方账单）
+// ----------------------------------------------------------------------------
+bfr/batch_import_page:page(title: "导入三方账单", data: "reconciliation_batch?id")<
+  batch_entry:entry_form(title: "账单导入信息", data: "reconciliation_batch", cols: "2")<
+    channel_code:select(title: "第三方渠道", required: "true", group: "账单来源", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    bill_date:date(title: "对账账期", required: "true", group: "账单来源"),
+    batch_no:text(title: "批次号", required: "true", placeholder: "如 BFR-20261201-ALIPAY-01", group: "账单来源"),
+    status:select(title: "批次状态", group: "账单来源", data: "enum[WT:WAITING('待对账'),PR:PROCESSING('对账中'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异'),FL:FAILED('对账失败')]"),
+    file_path:text(title: "账单文件路径(CSV/TXT)", required: "true", span: "2", placeholder: "例如：/recon/alipay/20261201.csv", group: "文件与说明"),
+    note:longtext(title: "备注", span: "2", group: "文件与说明")
+  >,
+  import_buttons:buttons<
+    btn_import_save:button(title: "确认导入", action: "$batch_entry.save"),
+    btn_import_close:button(title: "取消", action: "$self.close")
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 2. 批次详情与逐笔明细页（对应 HTML：点击批次进入的详情工作区）
+// ----------------------------------------------------------------------------
+bfr/batch_detail_page:page(title: "对账批次详情", data: "reconciliation_batch?id")<
+  batch_header_actions:buttons<
+    btn_back:button(title: "返回对账批次", action: "@bfr/batch_list_page"),
+    btn_re_reconcile:button(title: "重新对账", action: "$batch_info.save")
+  >,
+
+  // 对应 HTML 顶部摘要卡（渠道、账期、元数据 + 4宫格汇总指标）
+  batch_info:display_form(title: "批次对账概览", data: "reconciliation_batch", cols: "4")<
+    batch_no:text(title: "对账批次号", group: "元数据"),
+    channel_code:select(title: "渠道编码", group: "元数据", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    bill_date:date(title: "对账账期", group: "元数据"),
+    status:select(title: "批次状态", group: "元数据", data: "enum[WT:WAITING('待对账'),PR:PROCESSING('对账中'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异'),FL:FAILED('对账失败')]"),
+    file_path:text(title: "账单文件", span: "2", group: "元数据"),
+    started_time:date(title: "开始时间", group: "元数据"),
+    ended_time:date(title: "结束时间", group: "元数据"),
+
+    local_total_amount:number(title: "我方（交互台账）金额", group: "双边汇总"),
+    local_total_count:number(title: "我方笔数", unit: "笔", group: "双边汇总"),
+    external_total_amount:number(title: "三方（对账单）金额", group: "双边汇总"),
+    external_total_count:number(title: "三方笔数", unit: "笔", group: "双边汇总"),
+    matched_count:number(title: "平账笔数", unit: "笔", group: "对账结果"),
+    discrepancy_count:number(title: "差异笔数", unit: "笔", group: "对账结果"),
+    note:longtext(title: "备注", span: "2", group: "对账结果")
+  >,
+
+  batch_tabs:tabs(title: "逐笔明细与凭证")<
+    // 主页签：对应 HTML 中的结果类型页签 + 流水号搜索 + 逐笔结果表
+    detail_tab:tab(title: "逐笔对账明细")<
+      detail_segs:segments(title: "结果类型快筛", placement: "top")<
+        seg_all:text(title: "全部"),
+        seg_pd:text(title: "待处理"),
+        seg_mt:text(title: "完全平账"),
+        seg_cd:text(title: "跨日延后平账"),
+        seg_lo:text(title: "我方长款"),
+        seg_le:text(title: "三方长款"),
+        seg_am:text(title: "金额不一致"),
+        seg_sm:text(title: "状态不一致")
+      >,
+
+      detail_criteria:criteria_form(title: "明细筛选", data: "reconciliation_detail", variable: "{detail_criteria}", cols: "4")<
+        tx_no:text(title: "关联流水号", placeholder: "搜索流水号"),
+        result_type:select(title: "对账结果", data: "enum[MT:MATCHED('完全平账'),CD:CROSS_DAY_MATCHED('跨日延后平账'),LO:LONG_OUR_SIDE('我方长款(我方有/三方无)'),LE:LONG_EXTERNAL('三方长款(三方有/我方无/掉单)'),AM:AMOUNT_MISMATCH('金额/数量不一致'),SM:STATUS_MISMATCH('状态不一致')]"),
+        handle_status:select(title: "处置状态", data: "enum[NA:NOT_REQUIRED('无需处理'),PD:PENDING('待处理'),AC:AUTO_COMPENSATED('已自动补单'),RV:REVERSED('已冲正/退回'),MA:MANUAL_ADJUSTED('已人工调账平账'),IG:IGNORED('已确认挂账/忽略')]"),
+        detail_toolbar:buttons<
+          btn_dtl_search:button(title: "查询", action: "$detail_table.search"),
+          btn_dtl_reset:button(title: "重置", action: "$detail_criteria.reset")
+        >
+      >,
+
+      detail_table:fixed_table(title: "逐笔比对列表", data: "reconciliation_detail?{id}", cols: "3", frozen: "2")<
+        tx_no:text(title: "关联流水号", fixed: "left"),
+        result_type:select(title: "对账结果", fixed: "left", data: "enum[MT:MATCHED('完全平账'),CD:CROSS_DAY_MATCHED('跨日延后平账'),LO:LONG_OUR_SIDE('我方长款(我方有/三方无)'),LE:LONG_EXTERNAL('三方长款(三方有/我方无/掉单)'),AM:AMOUNT_MISMATCH('金额/数量不一致'),SM:STATUS_MISMATCH('状态不一致')]"),
+        local_amount:number(title: "我方金额"),
+        external_amount:number(title: "三方金额"),
+        diff_amount:number(title: "差异金额"),
+        local_status:text(title: "我方状态"),
+        external_status:text(title: "三方状态"),
+        handle_status:select(title: "处置状态", data: "enum[NA:NOT_REQUIRED('无需处理'),PD:PENDING('待处理'),AC:AUTO_COMPENSATED('已自动补单'),RV:REVERSED('已冲正/退回'),MA:MANUAL_ADJUSTED('已人工调账平账'),IG:IGNORED('已确认挂账/忽略')]"),
+        handled_time:date(title: "处理时间"),
+        detail_actions:buttons(title: "操作", width: "160")<
+          btn_open_drawer:button(title: "双边凭证与处置", action: "%bfr/detail_drawer_page?id")
+        >
+      >
+    >,
+
+    // 关联页签：本批次我方交互台账
+    batch_ledger_tab:tab(title: "我方交互台账")<
+      batch_ledger_table:paged_table(title: "本批次我方台账", data: "reconciliation_ledger?{id}")<
+        local_tx_no:text(title: "我方流水号"),
+        external_tx_no:text(title: "三方流水号"),
+        biz_type:text(title: "业务类型"),
+        biz_id:text(title: "业务单据"),
+        amount:number(title: "交易金额"),
+        currency:text(title: "币种"),
+        tx_status:select(title: "交互状态", data: "enum[PR:PROCESSING('处理中/超时未知'),SC:SUCCESS('成功'),FL:FAILED('失败'),RV:REVERSED('已冲正')]"),
+        recon_status:select(title: "对账状态", data: "enum[UN:UNRECONCILED('未对账'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异')]"),
+        tx_time:date(title: "交互时间"),
+        batch_ledger_actions:buttons(title: "操作", width: "120")<
+          btn_ledger_drawer:button(title: "报文存证", action: "%bfr/ledger_detail_page?id")
+        >
+      >
+    >,
+
+    // 关联页签：本批次三方账单原始明细
+    batch_ext_tab:tab(title: "三方账单明细")<
+      batch_ext_table:paged_table(title: "本批次三方账单明细", data: "reconciliation_external_record?{id}")<
+        external_tx_no:text(title: "三方流水号"),
+        local_tx_no:text(title: "我方参考流水号"),
+        external_amount:number(title: "三方交易金额"),
+        fee_amount:number(title: "手续费"),
+        external_status:text(title: "三方交易状态"),
+        external_tx_time:date(title: "三方交易时间"),
+        batch_ext_actions:buttons(title: "操作", width: "120")<
+          btn_ext_drawer:button(title: "原始行数据", action: "%bfr/ext_record_detail_page?id")
+        >
+      >
+    >
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 2.1 独立页面（抽屉渲染）：双边凭证对比与平账处置（对应 HTML 右侧抽屉）
+// ----------------------------------------------------------------------------
+bfr/detail_drawer_page:page(title: "双边凭证对比与平账处置", data: "reconciliation_detail?id")<
+  // 差异结论与金额差（对应 HTML 抽屉头部 + 中间差异金额卡）
+  diff_summary:display_form(title: "差异结论", data: "reconciliation_detail", cols: "3")<
+    tx_no:text(title: "关联流水号", group: "比对结果"),
+    result_type:select(title: "对账结果类型", group: "比对结果", data: "enum[MT:MATCHED('完全平账'),CD:CROSS_DAY_MATCHED('跨日延后平账'),LO:LONG_OUR_SIDE('我方长款(我方有/三方无)'),LE:LONG_EXTERNAL('三方长款(三方有/我方无/掉单)'),AM:AMOUNT_MISMATCH('金额/数量不一致'),SM:STATUS_MISMATCH('状态不一致')]"),
+    handle_status:select(title: "当前处置状态", group: "比对结果", data: "enum[NA:NOT_REQUIRED('无需处理'),PD:PENDING('待处理'),AC:AUTO_COMPENSATED('已自动补单'),RV:REVERSED('已冲正/退回'),MA:MANUAL_ADJUSTED('已人工调账平账'),IG:IGNORED('已确认挂账/忽略')]"),
+    local_amount:number(title: "我方金额", group: "金额与状态"),
+    external_amount:number(title: "三方金额", group: "金额与状态"),
+    diff_amount:number(title: "差异金额(我方−三方)", group: "金额与状态"),
+    local_status:text(title: "我方状态", group: "金额与状态"),
+    external_status:text(title: "三方状态", span: "2", group: "金额与状态")
+  >,
+
+  // 双边凭证快照对照（对应 HTML 左：我方台账 / 右：三方对账单）
+  side_compare_tabs:tabs(title: "双边原始凭证对照")<
+    our_side_tab:tab(title: "我方台账凭证")<
+      our_side_display:display_form(title: "我方交互台账", data: "reconciliation_ledger?{ledger}", cols: "2")<
+        local_tx_no:text(title: "我方流水号"),
+        amount:number(title: "交易金额"),
+        currency:text(title: "币种"),
+        biz_type:text(title: "业务类型"),
+        biz_id:text(title: "业务单据"),
+        tx_status:select(title: "交互状态", data: "enum[PR:PROCESSING('处理中/超时未知'),SC:SUCCESS('成功'),FL:FAILED('失败'),RV:REVERSED('已冲正')]"),
+        tx_time:date(title: "交互时间"),
+        request_payload:longtext(title: "请求报文", span: "2"),
+        response_payload:longtext(title: "响应报文", span: "2")
+      >
+    >,
+    ext_side_tab:tab(title: "三方对账单凭证")<
+      ext_side_display:display_form(title: "三方对账单", data: "reconciliation_external_record?{external_record}", cols: "2")<
+        external_tx_no:text(title: "三方流水号"),
+        local_tx_no:text(title: "我方参考流水号"),
+        external_amount:number(title: "三方金额"),
+        fee_amount:number(title: "手续费"),
+        external_status:text(title: "三方交易状态"),
+        external_tx_time:date(title: "三方交易时间"),
+        raw_data:longtext(title: "原始行数据", span: "2")
+      >
+    >
+  >,
+
+  // 平账处置表单（对应 HTML 抽屉底部：选择处置方式 + 处置动作说明）
+  discrepancy_handle_entry:entry_form(title: "选择处置方式", data: "reconciliation_detail", cols: "2")<
+    id:hidden,
+    handle_status:select(title: "处置方式", required: "true", span: "2", data: "enum[AC:AUTO_COMPENSATED('自动补单（按三方流水补记我方台账）'),RV:REVERSED('冲正 / 退回（向第三方发起冲正，资金退回）'),MA:MANUAL_ADJUSTED('人工调账平账（人工调整台账，使两边一致）'),IG:IGNORED('确认挂账 / 忽略（挂账待查，不再提示）')]"),
+    handle_note:longtext(title: "处置动作说明", required: "true", span: "2", placeholder: "处置动作说明，例如：已与渠道核对，回单编号…")
+  >,
+
+  // 已处置审计记录
+  handle_audit:display_form(title: "处置审计记录", data: "reconciliation_detail", cols: "2")<
+    handler_id:number(title: "处理人"),
+    handled_time:date(title: "处理时间")
+  >,
+
+  drawer_buttons:buttons<
+    btn_later:button(title: "稍后处理", action: "$bfr/detail_drawer_page.close"),
+    btn_confirm_handle:button(title: "确认处置", action: "$discrepancy_handle_entry.save")
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 3. 导航菜单：差异处理工作台（对应 HTML 左侧导航“差异处理”）
+// ----------------------------------------------------------------------------
+bfr/discrepancy_todo_page:page(title: "差异处理")<
+  todo_segs:segments(title: "处置状态快筛", placement: "top")<
+    seg_all:text(title: "全部"),
+    seg_pending:text(title: "待处理"),
+    seg_ac:text(title: "已自动补单"),
+    seg_rv:text(title: "已冲正/退回"),
+    seg_ma:text(title: "已人工调账平账"),
+    seg_ig:text(title: "已确认挂账")
+  >,
+
+  todo_criteria:criteria_form(title: "差异查询", data: "reconciliation_detail", variable: "{todo_criteria}", cols: "4")<
+    batch:text(title: "对账批次"),
+    tx_no:text(title: "关联流水号", placeholder: "流水号"),
+    result_type:select(title: "对账结果", data: "enum[MT:MATCHED('完全平账'),CD:CROSS_DAY_MATCHED('跨日延后平账'),LO:LONG_OUR_SIDE('我方长款(我方有/三方无)'),LE:LONG_EXTERNAL('三方长款(三方有/我方无/掉单)'),AM:AMOUNT_MISMATCH('金额/数量不一致'),SM:STATUS_MISMATCH('状态不一致')]"),
+    handle_status:select(title: "处置状态", data: "enum[NA:NOT_REQUIRED('无需处理'),PD:PENDING('待处理'),AC:AUTO_COMPENSATED('已自动补单'),RV:REVERSED('已冲正/退回'),MA:MANUAL_ADJUSTED('已人工调账平账'),IG:IGNORED('已确认挂账/忽略')]"),
+    todo_toolbar:buttons<
+      btn_todo_search:button(title: "查询", action: "$todo_table.search"),
+      btn_todo_reset:button(title: "重置", action: "$todo_criteria.reset")
+    >
+  >,
+
+  todo_table:paged_table(title: "待处理差异列表", data: "reconciliation_detail?{todo_criteria}")<
+    batch:text(title: "对账批次"),
+    tx_no:text(title: "关联流水号"),
+    result_type:select(title: "对账结果", data: "enum[MT:MATCHED('完全平账'),CD:CROSS_DAY_MATCHED('跨日延后平账'),LO:LONG_OUR_SIDE('我方长款(我方有/三方无)'),LE:LONG_EXTERNAL('三方长款(三方有/我方无/掉单)'),AM:AMOUNT_MISMATCH('金额/数量不一致'),SM:STATUS_MISMATCH('状态不一致')]"),
+    local_amount:number(title: "我方金额"),
+    external_amount:number(title: "三方金额"),
+    diff_amount:number(title: "差异金额"),
+    local_status:text(title: "我方状态"),
+    external_status:text(title: "三方状态"),
+    handle_status:select(title: "处置状态", data: "enum[NA:NOT_REQUIRED('无需处理'),PD:PENDING('待处理'),AC:AUTO_COMPENSATED('已自动补单'),RV:REVERSED('已冲正/退回'),MA:MANUAL_ADJUSTED('已人工调账平账'),IG:IGNORED('已确认挂账/忽略')]"),
+    handled_time:date(title: "处理时间"),
+    todo_actions:buttons(title: "操作", width: "200")<
+      btn_todo_handle:button(title: "比对与处置", action: "%bfr/detail_drawer_page?id"),
+      btn_todo_batch:button(title: "所属批次", action: "@bfr/batch_detail_page?batch")
+    >
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 4. 导航菜单：三方账单明细页（对应 HTML 左侧导航“三方账单导入”）
+// ----------------------------------------------------------------------------
+bfr/ext_record_list_page:page(title: "三方账单明细")<
+  ext_criteria:criteria_form(title: "外部账单查询", data: "reconciliation_external_record", variable: "{ext_criteria}", cols: "4")<
+    channel_code:select(title: "第三方渠道", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    batch:text(title: "所属批次"),
+    external_tx_no:text(title: "三方流水号"),
+    local_tx_no:text(title: "我方参考流水号"),
+    ext_toolbar:buttons<
+      btn_ext_search:button(title: "查询", action: "$ext_table.search"),
+      btn_ext_reset:button(title: "重置", action: "$ext_criteria.reset"),
+      btn_ext_import:button(title: "导入三方账单", action: "#bfr/batch_import_page")
+    >
+  >,
+
+  ext_table:paged_table(title: "三方账单明细列表", data: "reconciliation_external_record?{ext_criteria}")<
+    channel_code:select(title: "第三方渠道", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    external_tx_no:text(title: "三方流水号"),
+    local_tx_no:text(title: "我方参考流水号"),
+    external_amount:number(title: "三方交易金额"),
+    fee_amount:number(title: "手续费"),
+    external_status:text(title: "三方交易状态"),
+    external_tx_time:date(title: "三方交易时间"),
+    ext_row_actions:buttons(title: "操作", width: "180")<
+      btn_ext_detail:button(title: "原始行数据", action: "%bfr/ext_record_detail_page?id"),
+      btn_ext_batch:button(title: "所属批次", action: "@bfr/batch_detail_page?batch")
+    >
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 4.1 独立页面（抽屉渲染）：三方账单原始明细详情
+// ----------------------------------------------------------------------------
+bfr/ext_record_detail_page:page(title: "三方账单原始明细", data: "reconciliation_external_record?id")<
+  ext_display:display_form(title: "外部账单记录", data: "reconciliation_external_record", cols: "2")<
+    batch:text(title: "所属对账批次", group: "流水信息"),
+    channel_code:text(title: "第三方渠道编码", group: "流水信息"),
+    external_tx_no:text(title: "三方流水号", group: "流水信息"),
+    local_tx_no:text(title: "我方参考流水号", group: "流水信息"),
+    external_amount:number(title: "三方交易金额", group: "金额与状态"),
+    fee_amount:number(title: "手续费", group: "金额与状态"),
+    external_status:text(title: "三方交易状态", group: "金额与状态"),
+    external_tx_time:date(title: "三方交易时间", group: "金额与状态"),
+    raw_data:longtext(title: "原始行数据", span: "2", group: "原始账单快照"),
+    created_time:date(title: "创建时间", group: "审计信息")
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 5. 导航菜单：我方交互台账（对应 HTML 左侧导航“我方交互台账”）
+// ----------------------------------------------------------------------------
+bfr/ledger_list_page:page(title: "我方交互台账")<
+  ledger_criteria:criteria_form(title: "台账查询", data: "reconciliation_ledger", variable: "{ledger_criteria}", cols: "4")<
+    channel_code:select(title: "第三方渠道", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    local_tx_no:text(title: "我方流水号"),
+    external_tx_no:text(title: "三方流水号"),
+    biz_id:text(title: "业务单据"),
+    tx_date:date(title: "交易日期"),
+    tx_status:select(title: "交互状态", data: "enum[PR:PROCESSING('处理中/超时未知'),SC:SUCCESS('成功'),FL:FAILED('失败'),RV:REVERSED('已冲正')]"),
+    recon_status:select(title: "对账状态", data: "enum[UN:UNRECONCILED('未对账'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异')]"),
+    ledger_toolbar:buttons<
+      btn_ledger_search:button(title: "查询", action: "$ledger_table.search"),
+      btn_ledger_reset:button(title: "重置", action: "$ledger_criteria.reset")
+    >
+  >,
+
+  ledger_table:paged_table(title: "我方交互台账列表", data: "reconciliation_ledger?{ledger_criteria}")<
+    channel_code:select(title: "第三方渠道", data: "enum[ALIPAY:ALIPAY('支付宝'),WECHAT:WECHAT('微信支付'),GRID_CORP:GRID_CORP('电网企业'),BANK_ICBC:BANK_ICBC('工商银行')]"),
+    local_tx_no:text(title: "我方流水号"),
+    external_tx_no:text(title: "三方流水号"),
+    biz_type:text(title: "业务类型"),
+    biz_id:text(title: "业务单据"),
+    amount:number(title: "交易金额"),
+    currency:text(title: "币种"),
+    tx_status:select(title: "交互状态", data: "enum[PR:PROCESSING('处理中/超时未知'),SC:SUCCESS('成功'),FL:FAILED('失败'),RV:REVERSED('已冲正')]"),
+    recon_status:select(title: "对账状态", data: "enum[UN:UNRECONCILED('未对账'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异')]"),
+    tx_time:date(title: "交互时间"),
+    ledger_row_actions:buttons(title: "操作", width: "180")<
+      btn_ledger_view:button(title: "报文存证", action: "%bfr/ledger_detail_page?id"),
+      btn_ledger_batch:button(title: "所属批次", action: "@bfr/batch_detail_page?batch")
+    >
+  >
+>
+
+// ----------------------------------------------------------------------------
+// 5.1 独立页面（抽屉渲染）：我方台账与报文存证详情
+// ----------------------------------------------------------------------------
+bfr/ledger_detail_page:page(title: "我方台账报文存证", data: "reconciliation_ledger?id")<
+  ledger_display:display_form(title: "交互台账凭证", data: "reconciliation_ledger", cols: "2")<
+    batch:text(title: "所属对账批次", group: "流水与业务"),
+    channel_code:text(title: "第三方渠道编码", group: "流水与业务"),
+    local_tx_no:text(title: "我方流水号", group: "流水与业务"),
+    external_tx_no:text(title: "三方流水号", group: "流水与业务"),
+    biz_type:text(title: "业务类型", group: "流水与业务"),
+    biz_id:text(title: "业务单据", group: "流水与业务"),
+    amount:number(title: "交易金额", group: "交易状态"),
+    currency:text(title: "币种", group: "交易状态"),
+    tx_date:date(title: "交易发生日期", group: "交易状态"),
+    tx_status:select(title: "交互状态", group: "交易状态", data: "enum[PR:PROCESSING('处理中/超时未知'),SC:SUCCESS('成功'),FL:FAILED('失败'),RV:REVERSED('已冲正')]"),
+    recon_status:select(title: "对账状态", group: "交易状态", data: "enum[UN:UNRECONCILED('未对账'),BL:BALANCED('已平账'),DF:DISCREPANCY('存在差异')]"),
+    tx_time:date(title: "交互时间", group: "交易状态"),
+    request_payload:longtext(title: "请求报文", span: "2", group: "报文快照存证"),
+    response_payload:longtext(title: "响应报文", span: "2", group: "报文快照存证"),
+    created_time:date(title: "创建时间", group: "审计信息")
+  >
+>

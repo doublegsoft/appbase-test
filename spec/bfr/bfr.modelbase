@@ -1,0 +1,321 @@
+@module(name='bfr', text='business-finance reconciliation')
+
+// ==========================================
+// 1. 对账批次表（按渠道 + 账期汇总控制）
+// ==========================================
+@persistence(name='tn_bfr_recnbtch')
+@name(label='对账批次', plural='reconciliation_batches')
+@entity
+@revision
+reconciliation_batch<
+
+  @name(label='标识')
+  @persistence(name='recnbtchid')
+  id!!: long,
+
+  @name(label='批次号')
+  @persistence(name='btchno')
+  batch_no!+: string(64),
+
+  // 例如: "ALIPAY" / "WECHAT" / "GRID_CORP" / "BANK_ICBC"
+  @name(label='第三方渠道编码')
+  @persistence(name='chnlcd')
+  channel_code!: string(32),
+
+  // 例如: "2025-03-01"
+  @name(label='对账账期')
+  @persistence(name='billdt')
+  bill_date!: date,
+
+  @name(label='批次状态')
+  @persistence(name='sts')
+  status: enum[
+    WT:WAITING('待对账'),
+    PR:PROCESSING('对账中'),
+    BL:BALANCED('已平账'),
+    DF:DISCREPANCY('存在差异'),
+    FL:FAILED('对账失败')
+  ],
+
+  @name(label='我方总笔数')
+  @persistence(name='lclcnt')
+  local_total_count: integer,
+
+  @name(label='我方总金额')
+  @persistence(name='lclamt')
+  local_total_amount: number(18, 4),
+
+  @name(label='三方总笔数')
+  @persistence(name='extcnt')
+  external_total_count: integer,
+
+  @name(label='三方总金额')
+  @persistence(name='extamt')
+  external_total_amount: number(18, 4),
+
+  @name(label='平账笔数')
+  @persistence(name='mtchcnt')
+  matched_count: integer,
+
+  @name(label='差异笔数')
+  @persistence(name='difcnt')
+  discrepancy_count: integer,
+
+  @name(label='账单文件路径')
+  @persistence(name='flpath')
+  file_path: string(500),
+
+  @name(label='开始时间')
+  @persistence(name='sttm')
+  started_time: datetime,
+
+  @name(label='结束时间')
+  @persistence(name='ndtm')
+  ended_time: datetime,
+
+  @name(label='备注')
+  @persistence(name='nt')
+  note: string(1000),
+
+  @name(label='创建时间')
+  @persistence(name='crttm')
+  created_time = now: datetime,
+
+  @name(label='最后修改时间')
+  @persistence(name='lmt')
+  last_modified_time: now
+>
+
+// ==========================================
+// 2. 我方交互台账表（与第三方交互的留痕凭证）
+// ==========================================
+@persistence(name='tn_bfr_recnldg')
+@name(label='我方交互台账', plural='reconciliation_ledgers')
+@entity
+reconciliation_ledger<
+
+  @name(label='标识')
+  @persistence(name='bfrldgid')
+  id!!: long,
+
+  // 关联到所属对账批次（未出对账前可为空，对账时归集关联）
+  @name(label='对账批次')
+  @persistence(name='bfrbtchid')
+  batch: &reconciliation_batch(id),
+
+  @name(label='第三方渠道编码')
+  @persistence(name='chnlcd')
+  channel_code!: string(32),
+
+  // 核心对账键1：我方发给第三方的唯一请求流水号
+  @name(label='我方流水号')
+  @persistence(name='lcltxno')
+  local_tx_no!+: string(64),
+
+  // 核心对账键2：第三方返回的外部流水号（超时未知时可能为空）
+  @name(label='三方流水号')
+  @persistence(name='exttxno')
+  external_tx_no+: string(64),
+
+  // 关联上游业务单据（如账单ID、流程实例ID、订单ID）
+  @name(label='业务类型')
+  @persistence(name='biztyp')
+  biz_type: string(32),
+
+  @name(label='业务单据标识')
+  @persistence(name='bizid')
+  biz_id: string(64),
+
+  @name(label='交易金额或数量')
+  @persistence(name='amt')
+  amount: number(18, 4),
+
+  @name(label='币种或单位')
+  @persistence(name='ccy')
+  currency: string(16),
+
+  @name(label='交易发生日期')
+  @persistence(name='txdt')
+  tx_date!: date,
+
+  @name(label='交互状态')
+  @persistence(name='txsts')
+  tx_status: enum[
+    PR:PROCESSING('处理中/超时未知'),
+    SC:SUCCESS('成功'),
+    FL:FAILED('失败'),
+    RV:REVERSED('已冲正')
+  ],
+
+  // 原始请求/响应报文快照（防扯皮存证）
+  @name(label='请求报文')
+  @persistence(name='reqpld')
+  request_payload: string(4000),
+
+  @name(label='响应报文')
+  @persistence(name='rsppld')
+  response_payload: string(4000),
+
+  @name(label='对账状态')
+  @persistence(name='bfrsts')
+  recon_status: enum[
+    UN:UNRECONCILED('未对账'),
+    BL:BALANCED('已平账'),
+    DF:DISCREPANCY('存在差异')
+  ],
+
+  @name(label='交互时间')
+  @persistence(name='txtm')
+  tx_time = now: datetime,
+
+  @name(label='创建时间')
+  @persistence(name='crttm')
+  created_time = now: datetime
+>
+
+// ==========================================
+// 3. 第三方对账单明细表（外部账单原样落库）
+// ==========================================
+@persistence(name='tn_bfr_recnextrcd')
+@name(label='三方对账单明细', plural='reconciliation_external_records')
+reconciliation_external_record<
+
+  @name(label='标识')
+  @persistence(name='extrcdid')
+  id!!: long,
+
+  @name(label='对账批次')
+  @persistence(name='bfrbtchid')
+  batch!: &reconciliation_batch(id),
+
+  @name(label='第三方渠道编码')
+  @persistence(name='chnlcd')
+  channel_code!: string(32),
+
+  @name(label='三方流水号')
+  @persistence(name='exttxno')
+  external_tx_no: string(64),
+
+  @name(label='我方参考流水号')
+  @persistence(name='lcltxno')
+  local_tx_no: string(64),
+
+  @name(label='三方交易金额或数量')
+  @persistence(name='extamt')
+  external_amount: number(18, 4),
+
+  @name(label='手续费')
+  @persistence(name='feeamt')
+  fee_amount: number(18, 4),
+
+  @name(label='三方交易状态')
+  @persistence(name='extsts')
+  external_status: string(32),
+
+  @name(label='三方交易时间')
+  @persistence(name='exttxtm')
+  external_tx_time: datetime,
+
+  // 原始对账单行内容，便于重放核对
+  @name(label='原始行数据')
+  @persistence(name='rawdt')
+  raw_data: string(4000),
+
+  @name(label='创建时间')
+  @persistence(name='crttm')
+  created_time = now: datetime
+>
+
+// ==========================================
+// 4. 对账结果与差异平账表（逐笔比对与差错处置）
+// ==========================================
+@persistence(name='tn_bfr_recndtl')
+@name(label='对账结果明细', plural='reconciliation_details')
+@entity
+@revision
+reconciliation_detail<
+
+  @name(label='标识')
+  @persistence(name='bfrdtlid')
+  id!!: long,
+
+  @name(label='对账批次')
+  @persistence(name='bfrbtchid')
+  batch!: &reconciliation_batch(id),
+
+  @name(label='我方台账')
+  @persistence(name='bfrldgid')
+  ledger: &reconciliation_ledger(id),
+
+  @name(label='三方明细')
+  @persistence(name='extrcdid')
+  external_record: &reconciliation_external_record(id),
+
+  @name(label='关联流水号')
+  @persistence(name='txno')
+  tx_no!: string(64),
+
+  @name(label='对账结果类型')
+  @persistence(name='rsttyp')
+  result_type: enum[
+    MT:MATCHED('完全平账'),
+    CD:CROSS_DAY_MATCHED('跨日延后平账'),
+    LO:LONG_OUR_SIDE('我方长款(我方有/三方无)'),
+    LE:LONG_EXTERNAL('三方长款(三方有/我方无/掉单)'),
+    AM:AMOUNT_MISMATCH('金额/数量不一致'),
+    SM:STATUS_MISMATCH('状态不一致')
+  ],
+
+  // 双方比对快照（即便后续台账重跑，差异现场也完整保留）
+  @name(label='我方金额')
+  @persistence(name='lclamt')
+  local_amount: number(18, 4),
+
+  @name(label='三方金额')
+  @persistence(name='extamt')
+  external_amount: number(18, 4),
+
+  @name(label='差异金额')
+  @persistence(name='difamt')
+  diff_amount: number(18, 4),
+
+  @name(label='我方状态')
+  @persistence(name='lclsts')
+  local_status: string(32),
+
+  @name(label='三方状态')
+  @persistence(name='extsts')
+  external_status: string(32),
+
+  // 差异处置闭环状态
+  @name(label='平账处置状态')
+  @persistence(name='hndlsts')
+  handle_status: enum[
+    NA:NOT_REQUIRED('无需处理'),
+    PD:PENDING('待处理'),
+    AC:AUTO_COMPENSATED('已自动补单'),
+    RV:REVERSED('已冲正/退回'),
+    MA:MANUAL_ADJUSTED('已人工调账平账'),
+    IG:IGNORED('已确认挂账/忽略')
+  ],
+
+  @name(label='处置动作说明')
+  @persistence(name='hndlnt')
+  handle_note: string(1000),
+
+  @name(label='处理人标识')
+  @persistence(name='hndlrid')
+  handler_id: long,
+
+  @name(label='处理时间')
+  @persistence(name='hndltm')
+  handled_time: datetime,
+
+  @name(label='创建时间')
+  @persistence(name='crttm')
+  created_time = now: datetime,
+
+  @name(label='最后修改时间')
+  @persistence(name='lmt')
+  last_modified_time: now
+>

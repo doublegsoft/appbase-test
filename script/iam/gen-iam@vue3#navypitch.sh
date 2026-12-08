@@ -7,19 +7,19 @@ export TATABASE_JAR=/Users/christian/export/opt/tatabase/protosys-plugin-tatabas
 
 export OUTPUT_ROOT=out
 
-export SPEC=acm
-export APPNAME=acm
-export NAMESPACE=acm
+export SPEC=iam
+export APPNAME=iam
+export NAMESPACE=iam
 export MOBELBASE_MODEL=spec/$SPEC/$SPEC.modelbase
-export GUIDBASE_MODEL=spec/$SPEC/$SPEC@desktop.guidbase
-export PROJECT_ROOT=$OUTPUT_ROOT/"$SPEC"@bnrlike-1.x
+export GUIDBASE_MODEL=spec/$SPEC/$SPEC-desktop.guidbase
+export PROJECT_ROOT=$OUTPUT_ROOT/"$SPEC"@navypitch-1.x
 ################################################################################
 ##                                                                            ##
 ##                                     VUE3                                   ##
 ##                                                                            ##
 ################################################################################
 REPOS=("javascript-desktop@vue3-1.x" "javascript-sdk@vanilla-1.x" \
-       "../html/html-desktop@vue3#bnrlike-1.x")
+       "../html/html-desktop@navypitch#vue3-1.x")
 
 for repo in "${REPOS[@]}"
 do
@@ -45,9 +45,9 @@ java -jar $GUIDBASE_JAR \
 \[\],\
 \"dependencies\":\
 \[\],\
-\"designSystem\":\"bnrlike\",\
+\"designSystem\":\"navypitch\",\
 \"modules\":\
-\{\"acm\":\"权限管理\"\}\
+\{\"iam\":\"权限管理\"\}\
 \} 2>&1
 done
 
@@ -84,7 +84,7 @@ java -jar $PROJBASE_JAR \
 ##                                    TEST                                    ##
 ##                                                                            ##
 ################################################################################
-REPOS=("markdown/markdown-dataspec@llm-1.x" "tebot/tebot-vue3@selenium-1.x" \
+REPOS=("markdown/markdown-dataspec@llm-1.x" "tebot/tebot-bnrlike@selenium-1.x" \
        "javascript/javascript-sdk@vanilla-1.x")
 
 for repo in "${REPOS[@]}"

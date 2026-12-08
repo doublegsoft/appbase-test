@@ -1,10 +1,12 @@
-@module(name='aam', text='automation administration management')
+@module(name='wla', text='workload automation')
 
 // ==========================================
 // 1. 流程定义（设计态）
 // ==========================================
-@persistence(name='tn_aam_autprcs')
+@persistence(name='tn_wla_autprcs')
 @name(label='流程定义', plural='automated_processes')
+@graph(vertex='automated_process_task', edge='automated_process_transition',
+       instance='automated_process_instance')
 automated_process<
 
   @persistence(name='autprcsid')
@@ -54,7 +56,7 @@ automated_process<
 // 2. 流程任务定义（设计态）
 // ==========================================
 @entity
-@persistence(name='tn_aam_auttask')
+@persistence(name='tn_wla_auttask')
 @name(label='流程任务定义', plural='automated_process_tasks')
 automated_process_task<
 
@@ -141,7 +143,7 @@ automated_process_task<
 // 3. 任务流转连线（设计态）
 // ==========================================
 @value
-@persistence(name='tv_aam_auttrans')
+@persistence(name='tv_wla_auttrans')
 @name(label='任务流转连线', plural='automated_process_transitions')
 automated_process_transition<
 
@@ -169,8 +171,9 @@ automated_process_transition<
 // ==========================================
 // 4. 流程实例（运行态）
 // ==========================================
-@persistence(name='tn_aam_autprcsinst')
+@persistence(name='tn_wla_autprcsinst')
 @name(label='流程实例', singular='automated_process_instance', plural='automated_process_instances')
+@graph(vertex='automated_task_instance', edge='automated_transition_instance')
 automated_process_instance<
 
   @persistence(name='autprcsinstid')
@@ -220,7 +223,7 @@ automated_process_instance<
 // ==========================================
 // 5. 任务执行实例（运行态：用于待办、任务执行审计与跟踪）
 // ==========================================
-@persistence(name='tn_aam_auttaskinst')
+@persistence(name='tn_wla_auttaskinst')
 @name(label='任务执行实例', singular='automated_task_instance', plural='automated_task_instances')
 automated_task_instance<
 
@@ -230,11 +233,11 @@ automated_task_instance<
 
   @persistence(name='autprcsinstid')
   @name(label='所属流程实例')
-  process_instance!!: &automated_process_instance(id),
+  process_instance!: &automated_process_instance(id),
 
   @persistence(name='auttaskid')
   @name(label='对应流程任务')
-  task!!: &automated_process_task(id),
+  task!: &automated_process_task(id),
 
   @persistence(name='sts')
   @name(label='任务状态')
@@ -280,7 +283,7 @@ automated_task_instance<
 // ==========================================
 // 6. 任务流转实例（运行态：记录分支流动、网关流转及条件评估历史）
 // ==========================================
-@persistence(name='tn_aam_auttransinst')
+@persistence(name='tn_wla_auttransinst')
 @name(label='任务流转实例', singular='automated_transition_instance', plural='automated_transition_instances')
 automated_transition_instance<
 
@@ -290,7 +293,7 @@ automated_transition_instance<
 
   @persistence(name='autprcsinstid')
   @name(label='所属流程实例')
-  process_instance!!: &automated_process_instance(id),
+  process_instance!: &automated_process_instance(id),
 
   @persistence(name='srctaskinstid')
   @name(label='前置来源任务实例')
@@ -332,7 +335,7 @@ automated_transition_instance<
 // ==========================================
 // 7. 流程变量（运行态上下文）
 // ==========================================
-@persistence(name='tn_aam_autprcsvar')
+@persistence(name='tn_wla_autprcsvar')
 @name(label='流程变量', singular='automated_process_variable', plural='automated_process_variables')
 automated_process_variable<
 

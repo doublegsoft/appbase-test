@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>角色权限设置 · 销售经理</title>
+<style>
+:root{--bg:#f6f5f2;--panel:#fff;--soft:#efede8;--ink:#1d2321;--mute:#6b726f;--line:#e4e1da;--brand:#0d7a6f;--bi:#fff;--warn:#c4620a;--ok:#1f8a57;--bad:#d33;--l1:#4f7fc0;--l2:#1f9a63;--l3:#d9731f;--sh:0 2px 8px rgba(30,35,33,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121615;--panel:#1b2120;--soft:#242b2a;--ink:#e9eeec;--mute:#9aa6a3;--line:#2d3634;--brand:#2fb8a8;--bi:#06201c;--warn:#f0a35e;--ok:#5fcf9a;--bad:#ff7a7a;--l1:#7ea8ea;--l2:#4fd39a;--l3:#f0a35e;--sh:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121615;--panel:#1b2120;--soft:#242b2a;--ink:#e9eeec;--mute:#9aa6a3;--line:#2d3634;--brand:#2fb8a8;--bi:#06201c;--warn:#f0a35e;--ok:#5fcf9a;--bad:#ff7a7a;--l1:#7ea8ea;--l2:#4fd39a;--l3:#f0a35e;--sh:0 2px 8px rgba(0,0,0,.5);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:13px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--brand);color:var(--bi);display:grid;place-items:center;font-weight:700}
+.crumb{color:var(--mute)}.crumb b{color:var(--ink);font-weight:600}.sp{flex:1}
+.hb{height:32px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px}.hb:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}.hb:disabled{opacity:.4;cursor:default}
+.hb.pri{background:var(--brand);border-color:var(--brand);color:var(--bi)}.hb.pri:hover:not(:disabled){color:var(--bi);filter:brightness(1.08)}
+.dirty{color:var(--warn);font-size:12px}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 20px 48px}
+.role{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;box-shadow:var(--sh)}
+.role label{display:grid;gap:4px;color:var(--mute);font-size:12px}
+.role input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;color:var(--ink)}.role input:focus{outline:0;border-color:var(--brand)}
+.stat{margin-left:auto;display:flex;gap:26px}.stat div{text-align:right}.stat b{display:block;font-size:20px;font-weight:650}.stat span{color:var(--mute);font-size:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px;margin-top:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);min-width:0}
+.ch{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}.ch h2{font-size:14px;margin:0}.ch small{color:var(--mute)}
+.ch input{margin-left:auto;width:140px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 9px}.ch input:focus{outline:0;border-color:var(--brand)}
+.grp{padding:0 18px 6px}.gh{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--mute);margin:10px 0 4px;display:flex;align-items:center;gap:6px}.gh:before{content:"";width:8px;height:8px;border-radius:2px;background:var(--brand)}
+.fn{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.fn:first-of-type{border-top:0}
+.fn .t{flex:1;min-width:0}.fn b{font-weight:600}.fn small{display:block;color:var(--mute);font-size:11.5px}
+.tag{font-size:11px;padding:0 7px;border-radius:9px;background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn);margin-left:6px;font-weight:500}
+.sw{width:38px;height:22px;border-radius:11px;border:0;background:var(--line);position:relative;flex:none;transition:.15s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.sw[aria-checked=true]{background:var(--brand)}.sw[aria-checked=true]:after{left:19px}
+.fn.chg{margin:0 -18px;padding:8px 18px;background:color-mix(in srgb,var(--warn) 9%,transparent)}
+.rk{padding:0 18px 14px;display:grid;gap:8px}
+.it{display:flex;gap:8px;padding:8px 10px;border-radius:9px;font-size:12.5px;background:var(--soft)}
+.it.w{background:color-mix(in srgb,var(--bad) 10%,transparent)}.it.w i{color:var(--bad)}.it.o i{color:var(--ok)}.it i{font-style:normal;font-weight:700}
+.df{margin:0;padding:0 18px 14px;list-style:none;display:grid;gap:5px}.df li{display:flex;gap:8px}.df i{font-style:normal;width:14px;font-weight:700;text-align:center}
+.df .p i{color:var(--ok)}.df .m i{color:var(--bad)}.df .c i{color:var(--warn)}.none{color:var(--mute);padding:0 18px 14px}
+table{border-collapse:collapse;width:100%}th{font-weight:500;color:var(--mute);text-align:left;font-size:12px;padding:6px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.r{cursor:pointer}tr.r:hover td{background:var(--soft)}tr.r.sel td{background:color-mix(in srgb,var(--brand) 10%,transparent)}tr.r.sel td:first-child{box-shadow:inset 3px 0 var(--brand)}
+.wr{overflow-x:auto}.mt{color:var(--mute);font-size:11.5px}
+.pill{font-size:11.5px;font-weight:600;padding:1px 10px;border-radius:10px;background:color-mix(in srgb,var(--lx) 14%,transparent);color:var(--lx);white-space:nowrap}
+.l0{--lx:var(--mute)}.l1{--lx:var(--l1)}.l2{--lx:var(--l2)}.l3{--lx:var(--l3)}
+.sct{font-size:11.5px;padding:0 7px;border-radius:5px;background:var(--soft)}
+.via{display:flex;flex-wrap:wrap;gap:3px}.via span{font-size:11px;padding:0 6px;border-radius:5px;background:var(--soft);color:var(--mute)}
+.sp2{padding:0 18px 16px}.lad{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.sc{display:flex;gap:9px;text-align:left;padding:9px 11px;border:1px solid var(--line);background:var(--panel);border-radius:10px}
+.sc:hover{border-color:var(--brand)}.sc.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,transparent);box-shadow:0 0 0 1px var(--brand)}
+.sc i{font-style:normal;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;flex:none;color:var(--mute)}.sc.on i{background:var(--brand);border-color:var(--brand);color:var(--bi)}
+.sc small{display:block;color:var(--mute);font-size:11.5px}
+.dch{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dc{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:1px 12px}.dc.on{background:var(--brand);border-color:var(--brand);color:var(--bi)}
+.org{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding:12px;border-radius:10px;background:var(--soft)}
+.dp{background:var(--panel);border-radius:8px;padding:6px 9px;min-width:110px}.dn{font-size:11.5px;color:var(--mute);margin-bottom:3px}.dk{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.dps{display:flex;gap:4px;flex-wrap:wrap}.pd{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);font-style:normal;font-size:10px;display:grid;place-items:center}.pd.on{background:var(--brand);border-color:var(--brand);color:var(--bi)}.pd.me{box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--brand)}
+.hint{color:var(--mute);font-size:12px;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:980px){.grid{grid-template-columns:1fr}.stat{margin-left:0}.lad{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="hd"><div class="logo">A</div><div class="crumb">权限管理 / 角色 / <b id="cn">销售经理</b></div><div class="sp"></div><span class="dirty" id="dirty"></span><button class="hb" id="rs">放弃修改</button><button class="hb pri" id="sv">保存并发布</button></header>
+<div class="wrap">
+ <section class="role">
+  <label>角色名称<input id="rn" value="销售经理" maxlength="20"></label>
+  <label>角色说明<input id="rd" value="管理销售团队的订单与客户，可审批订单" size="34" maxlength="40"></label>
+  <div class="stat"><div><b>6</b><span>成员</span></div><div><b id="sf">0</b><span>已开启功能</span></div><div><b id="sr">0</b><span>可访问资源</span></div></div>
+ </section>
+ <div class="grid">
+  <div class="col">
+   <section class="card"><div class="ch"><h2>功能权限</h2><small>开启后，成员可执行该操作</small><input type="search" id="q" placeholder="搜索功能" aria-label="搜索功能"></div><div id="fns"></div></section>
+   <section class="card"><div class="ch"><h2>风险检查</h2></div><div class="rk" id="rk"></div></section>
+   <section class="card"><div class="ch"><h2>待发布的变更</h2></div><div id="df"></div></section>
+  </div>
+  <div class="col">
+   <section class="card"><div class="ch"><h2>数据权限</h2><small>级别由功能自动推算，范围可单独设置</small></div><div class="wr"><table><thead><tr><th>资源</th><th>密级</th><th>权限级别</th><th>来自功能</th><th>数据范围</th></tr></thead><tbody id="rt"></tbody></table></div></section>
+   <section class="card"><div class="ch"><h2 id="sh">数据范围</h2></div><div class="sp2" id="sp"></div></section>
+  </div>
+ </div>
+</div>
+<div class="toast" id="tt" role="status"></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var FN=[["o_view","订单查询","订单"],["o_edit","订单编辑","订单"],["o_submit","订单提交","订单"],["o_approve","订单审批","订单"],["o_del","订单删除","订单",1],["c_view","客户查询","客户"],["c_edit","客户维护","客户"],["c_export","客户导出","客户",1],["f_pay","付款申请","财务"],["f_approve","付款审批","财务"],["f_report","财务报表","财务"],["s_user","用户管理","系统",1],["s_audit","审计日志","系统"]];
+var RES=[["d_order","订单数据","内部"],["d_cust","客户档案","机密"],["d_contract","合同文件","机密"],["d_pay","付款单","机密"],["d_fin","财务报表","机密"],["d_user","用户账号","机密"],["d_log","审计日志","内部"]];
+var MAT={o_view:{d_order:1},o_edit:{d_order:2,d_cust:1},o_submit:{d_order:2},o_approve:{d_order:2,d_contract:1},o_del:{d_order:3},c_view:{d_cust:1},c_edit:{d_cust:2},c_export:{d_cust:1},f_pay:{d_pay:2},f_approve:{d_pay:2,d_fin:1},f_report:{d_fin:1},s_user:{d_user:3},s_audit:{d_log:1}};
+var SOD=[["o_submit","o_approve","订单“提交”与“审批”应由不同角色承担"],["f_pay","f_approve","付款“申请”与“审批”应由不同角色承担"]];
+var LV=["无","读","读写","管理"],NM={};FN.concat(RES).forEach(function(a){NM[a[0]]=a[1]});
+var SCOPES=[["self","仅本人","只能看自己创建或负责的数据"],["team","本人及下属","本人，加上汇报线下的所有下属"],["dept","本部门","本部门成员的数据，不含下级部门"],["deptx","本部门及下级","本部门与所有下级部门"],["all","全公司","公司内全部数据"],["custom","自定义部门","指定若干个部门"]];
+var ORG=[["d1","销售部",null],["d11","华东组","d1"],["d12","华北组","d1"],["d2","财务部",null],["d3","技术部",null]];ORG.forEach(function(o){NM[o[0]]=o[1]});
+var PPL=[["me","我","d1","me"],["p1","同事 A","d1","o"],["p2","组员 B","d11","sub"],["p3","组员 C","d11","sub"],["p4","组员 D","d12","sub"],["p5","同事 E","d12","o"],["p6","同事 F","d2","o"],["p7","同事 G","d2","o"],["p8","同事 H","d3","o"],["p9","同事 I","d3","o"]];
+var INIT=["o_view","o_edit","o_submit","o_approve","c_view","c_edit","c_export"];
+var SC0={d_order:"deptx",d_cust:"deptx",d_contract:"c:d1,d2"};
+var G=new Set(INIT),BG=new Set(INIT),SC=Object.assign({},SC0),BSC=Object.assign({},SC0),X="d_cust",Q="",tm;
+function sv(s,x){return s[x]||"self"}
+function sk(v){return v.indexOf("c:")===0?"custom":v}
+function cd(v){return v.slice(2).split(",").filter(Boolean)}
+function sn(v){return sk(v)==="custom"?"自定义（"+(cd(v).map(function(d){return NM[d]}).join("、")||"未选部门")+"）":SCOPES.filter(function(s){return s[0]===v})[0][1]}
+function lvl(set,x){var m=0,via=[];set.forEach(function(f){var l=(MAT[f]||{})[x]||0;if(l){via.push(f);m=Math.max(m,l)}});return[m,via]}
+function dsc(d){return[d].concat.apply([],ORG.filter(function(o){return o[2]===d}).map(function(o){return dsc(o[0])}))}
+function vis(v){var k=sk(v);return PPL.filter(function(p){return k==="all"||(k==="self"&&p[3]==="me")||(k==="team"&&p[3]!=="o")||(k==="dept"&&p[2]==="d1")||(k==="deptx"&&dsc("d1").indexOf(p[2])>-1)||(k==="custom"&&cd(v).indexOf(p[2])>-1)}).map(function(p){return p[0]})}
+function diff(){var d=[];
+ FN.forEach(function(f){var a=BG.has(f[0]),b=G.has(f[0]);if(a!==b)d.push([b?"p":"m",b?"+":"−",(b?"开启":"关闭")+"功能“"+f[1]+"”"])});
+ RES.forEach(function(r){var a=lvl(BG,r[0])[0],b=lvl(G,r[0])[0];if(a!==b)d.push([!b?"m":a?"c":"p",!b?"−":a?"~":"+","“"+r[1]+"”访问级别："+LV[a]+" → "+LV[b]]);
+  else if((a||b)&&sv(BSC,r[0])!==sv(SC,r[0]))d.push(["c","~","“"+r[1]+"”数据范围："+sn(sv(BSC,r[0]))+" → "+sn(sv(SC,r[0]))])});return d}
+function fnsUI(){
+ var h="";["订单","客户","财务","系统"].forEach(function(g){
+  var L=FN.filter(function(f){return f[2]===g&&(!Q||f[1].indexOf(Q)>-1)});if(!L.length)return;
+  h+='<div class="grp"><div class="gh">'+g+'</div>'+L.map(function(f){var on=G.has(f[0]),ch=on!==BG.has(f[0]),m=MAT[f[0]]||{};
+   return'<div class="fn'+(ch?" chg":"")+'"><div class="t"><b>'+f[1]+'</b>'+(f[3]?'<span class="tag">敏感</span>':"")+'<small>'+Object.keys(m).map(function(x){return NM[x]+"·"+LV[m[x]]}).join("　")+'</small></div><button class="sw" role="switch" aria-checked="'+on+'" aria-label="'+f[1]+'" data-f="'+f[0]+'"></button></div>'}).join("")+'</div>'});
+ $("#fns").innerHTML=h||'<div class="none">没有匹配的功能。</div>'}
+function resUI(){
+ $("#rt").innerHTML=RES.map(function(r){var a=lvl(G,r[0]),l=a[0];
+  return'<tr class="r'+(X===r[0]?" sel":"")+'" tabindex="0" data-x="'+r[0]+'"><td><b>'+r[1]+'</b></td><td class="mt">'+r[2]+'</td><td><span class="pill l'+l+'">'+LV[l]+'</span></td><td><div class="via">'+(a[1].map(function(f){return"<span>"+NM[f]+"</span>"}).join("")||'<span>—</span>')+'</div></td><td>'+(l?'<span class="sct">'+sn(sv(SC,r[0])).replace(/（.*/,"")+'</span>':'<span class="mt">—</span>')+'</td></tr>'}).join("");
+ var n=RES.filter(function(r){return lvl(G,r[0])[0]}).length;$("#sr").textContent=n;$("#sf").textContent=G.size}
+function scopeUI(){
+ var r=RES.filter(function(x){return x[0]===X})[0],l=lvl(G,X)[0],v=sv(SC,X),k=sk(v);
+ $("#sh").textContent="“"+r[1]+"”的数据范围";
+ if(!l){$("#sp").innerHTML='<div class="none" style="padding:0">当前角色对该资源没有任何权限。开启相关功能后，才能设置数据范围。</div>';return}
+ var V=new Set(vis(v));
+ var dot=function(p){return'<i class="pd'+(V.has(p[0])?" on":"")+(p[3]==="me"?" me":"")+'" title="'+p[1]+'">'+(p[3]==="me"?"我":"")+'</i>'};
+ var node=function(id){var ks=ORG.filter(function(o){return o[2]===id}).map(function(o){return node(o[0])}).join("");return'<div class="dp"><div class="dn">'+NM[id]+'</div><div class="dps">'+PPL.filter(function(p){return p[2]===id}).map(dot).join("")+'</div>'+(ks?'<div class="dk">'+ks+'</div>':"")+'</div>'};
+ $("#sp").innerHTML='<div class="lad">'+SCOPES.map(function(s,i){var tv=s[0]==="custom"?(k==="custom"?v:"c:"):s[0];return'<button class="sc'+(k===s[0]?" on":"")+'" data-s="'+tv+'"><i>'+(i+1)+'</i><span><b>'+s[1]+'</b><small>'+s[2]+'</small></span></button>'}).join("")+'</div>'+
+ (k==="custom"?'<div class="dch">'+ORG.map(function(o){return'<button class="dc'+(cd(v).indexOf(o[0])>-1?" on":"")+'" data-d="'+o[0]+'">'+o[1]+'</button>'}).join("")+'</div>':"")+
+ '<div class="org">'+ORG.filter(function(o){return!o[2]}).map(function(o){return node(o[0])}).join("")+'</div><p class="hint">可见 '+V.size+' / '+PPL.length+' 位成员的数据。示意：以销售部负责人“我”的视角，实心 = 看得到。</p>'}
+function riskUI(){
+ var h="",w=0;
+ SOD.forEach(function(s){if(G.has(s[0])&&G.has(s[1])){w++;h+='<div class="it w"><i>!</i><span>职责冲突：'+s[2]+'。</span></div>'}});
+ RES.forEach(function(r){var l=lvl(G,r[0])[0];if(l>=2&&r[2]==="机密"&&sk(sv(SC,r[0]))==="all"){w++;h+='<div class="it w"><i>!</i><span>“'+r[1]+'”为机密资源，却对全公司开放了读写。</span></div>'}});
+ var sn_=FN.filter(function(f){return f[3]&&G.has(f[0])}).map(function(f){return f[1]});
+ if(sn_.length)h+='<div class="it"><i>i</i><span>已开启敏感功能：'+sn_.join("、")+'。</span></div>';
+ if(!w)h='<div class="it o"><i>✓</i><span>没有发现职责冲突或过度授权。</span></div>'+h;
+ $("#rk").innerHTML=h}
+function dfUI(){var d=diff();$("#df").innerHTML=d.length?'<ul class="df">'+d.map(function(x){return'<li class="'+x[0]+'"><i>'+x[1]+'</i><span>'+x[2]+'</span></li>'}).join("")+'</ul>':'<div class="none">相对已发布版本没有变更。</div>';
+ $("#dirty").textContent=d.length?"未发布的变更 "+d.length+" 项":"";$("#sv").disabled=$("#rs").disabled=!d.length}
+function render(){fnsUI();resUI();scopeUI();riskUI();dfUI()}
+function toast(t){var e=$("#tt");e.textContent=t;e.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){e.classList.remove("on")},2400)}
+document.addEventListener("click",function(e){var t;
+ if(t=e.target.closest("[data-f]")){var f=t.dataset.f;G.has(f)?G.delete(f):G.add(f);render()}
+ else if(t=e.target.closest("[data-s]")){SC[X]=t.dataset.s;render()}
+ else if(t=e.target.closest("[data-d]")){var a=cd(sv(SC,X)),i=a.indexOf(t.dataset.d);i<0?a.push(t.dataset.d):a.splice(i,1);SC[X]="c:"+a.join(",");render()}
+ else if(t=e.target.closest("tr.r")){X=t.dataset.x;resUI();scopeUI()}});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"){var t=e.target.closest("tr.r");if(t){X=t.dataset.x;resUI();scopeUI()}}});
+$("#q").oninput=function(e){Q=e.target.value.trim();fnsUI()};
+$("#rn").oninput=function(e){$("#cn").textContent=e.target.value||"未命名角色"};
+$("#rs").onclick=function(){G=new Set(BG);SC=Object.assign({},BSC);render();toast("已恢复到已发布版本")};
+$("#sv").onclick=function(){var n=diff().length;BG=new Set(G);BSC=Object.assign({},SC);render();toast("已发布 "+n+" 项变更，6 位成员下次登录后生效")};
+render();
+</script>
+</body></html>

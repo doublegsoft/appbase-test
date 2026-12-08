@@ -5,8 +5,8 @@ export PROJBASE_JAR=/Users/christian/export/opt/projbase/protosys-plugin-projbas
 
 export OUTPUT_ROOT=out
 
-export SPEC=acm
-export APPNAME=acm
+export SPEC=iam
+export APPNAME=iam
 export NAMESPACE=biz.doublegsoft
 export MOBELBASE_MODEL=spec/$SPEC/$SPEC.modelbase
 export PROJECT_ROOT=$OUTPUT_ROOT/"$SPEC"-2.x

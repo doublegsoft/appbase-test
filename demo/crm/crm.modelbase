@@ -1,0 +1,69 @@
+@entity
+@persistence(name='tn_crm_cust')
+@name(label='客户', plural='customers')
+@auditable(scope='DELTA')
+@xlsx
+@docx
+customer<
+
+  @persistence(name='custid')
+  @name(label='客户标识')
+  id!!: long,
+
+  @persistence(name='custno')
+  @name(label='客户编号')
+  @unique(name='uk_custno')
+  @immutable
+  customer_no!: string(64),
+
+  @persistence(name='custnm')
+  @name(label='客户名称')
+  @searchable(match='like')
+  name!: string(200),
+
+  @persistence(name='custtyp')
+  @name(label='客户类型')
+  type!: enum[CORP:企业客户,IND:个人客户,GOV:政府机构,CH:渠道伙伴],
+
+  @persistence(name='lvl')
+  @name(label='客户等级')
+  level = 'C': enum[KA:大客户,A:重点,B:普通,C:潜在],
+
+  @persistence(name='indst')
+  @name(label='所属行业')
+  industry: string(64),
+
+  @persistence(name='sts')
+  @name(label='客户状态')
+  status = 'POTENTIAL': enum[POTENTIAL:潜在,ACTIVE:合作中,DORMANT:休眠,CHURNED:已流失],
+
+  @persistence(name='ownid')
+  @name(label='客户负责人')
+  @scope
+  owner!: &employee(id),
+
+  @persistence(name='deptid')
+  @name(label='所属部门')
+  @scope(note='应该和客户负责人互斥，只允许存在一个，使用这个，就是引用department permission')
+  department!: &department(id),
+
+  @persistence(name='tgs')
+  @name(label='客户标签')
+  tags: strings(200),
+
+  @persistence(name='pps')
+  @name(label='扩展画像')
+  props: { customer_meta },
+
+  @persistence(name='pcust')
+  @name(label='集团母公司路径')
+  parent_customer: path(&customer(customer_no)),
+
+  @persistence(name='crttm')
+  @name(label='创建时间')
+  created_time = now: datetime,
+
+  @persistence(name='updtm')
+  @name(label='更新时间')
+  updated_time: now
+>

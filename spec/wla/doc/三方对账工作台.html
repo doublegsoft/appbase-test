@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>三方对账工作台</title>
+<style>
+:root{--side:#14213a;--side-t:#aab6cb;--bg:#eef1f5;--panel:#fff;--line:#dde2ea;--t1:#1a2333;--t2:#5c687c;--acc:#0f6e8c;--acc-s:#e1f0f5;--ok:#2e7d5b;--ok-s:#e3f2ea;--warn:#a96a0f;--warn-s:#fbf0dc;--bad:#b83a3a;--bad-s:#f9e5e5;--mute-s:#eceff4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--side:#0d1626;--bg:#121a2a;--panel:#18223a;--line:#2a3652;--t1:#e6ebf4;--t2:#9aa6bd;--acc:#4fb3d1;--acc-s:#163446;--ok:#5fc08f;--ok-s:#173a2b;--warn:#e0a54a;--warn-s:#3d2f14;--bad:#ee7b7b;--bad-s:#412022;--mute-s:#222d47;color-scheme:dark}}
+:root[data-theme="dark"]{--side:#0d1626;--bg:#121a2a;--panel:#18223a;--line:#2a3652;--t1:#e6ebf4;--t2:#9aa6bd;--acc:#4fb3d1;--acc-s:#163446;--ok:#5fc08f;--ok-s:#173a2b;--warn:#e0a54a;--warn-s:#3d2f14;--bad:#ee7b7b;--bad-s:#412022;--mute-s:#222d47;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--t1);font:14px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+.num,pre{font-variant-numeric:tabular-nums;font-family:"DIN Alternate","Roboto Mono","SF Mono",Consolas,"PingFang SC",monospace}
+button{font:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:208px 1fr;min-height:100vh}
+.sb{background:var(--side);color:var(--side-t);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:15px;padding:0 8px 18px}
+.brand i{width:26px;height:26px;border-radius:6px;background:linear-gradient(90deg,#4fb3d1 50%,#e0a54a 50%)}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 10px;border-radius:6px}
+.nav:hover{background:rgba(255,255,255,.07)}.nav.on{background:rgba(79,179,209,.18);color:#fff}
+.nav small{float:right;background:var(--bad);color:#fff;border-radius:9px;padding:0 7px;font-size:11px}
+main{padding:20px 28px 40px;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.top h1{font-size:20px;margin:0 auto 0 0;font-weight:650}
+.crumb{color:var(--t2);margin-bottom:6px}.crumb button{background:none;border:0;color:var(--acc);padding:0}
+select,input[type=search],textarea{font:inherit;background:var(--panel);color:var(--t1);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--t1);border-radius:6px;padding:7px 14px}.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:disabled{opacity:.5;cursor:default}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.strip>div{padding:14px 18px;border-right:1px solid var(--line)}.strip>div:last-child{border:0}
+.strip span{color:var(--t2);font-size:12.5px}.strip b{display:block;font-size:21px;font-weight:600}.strip small{color:var(--t2);display:block}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--mute-s);margin-top:10px}.bar i{display:block}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;margin-right:auto}
+.tab{background:none;border:0;padding:6px 11px;border-radius:6px;color:var(--t2)}.tab.on{background:var(--acc-s);color:var(--acc);font-weight:600}.tab em{font-style:normal;margin-left:4px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:900px}
+th{font-weight:500;color:var(--t2);text-align:left;padding:9px 16px;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.r{cursor:pointer}tr.r:hover td,tr.sel td{background:var(--acc-s)}
+.rt{text-align:right}.sub{display:block;color:var(--t2);font-size:12px}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12.5px}
+.t-ok{background:var(--ok-s);color:var(--ok)}.t-w{background:var(--warn-s);color:var(--warn)}.t-b{background:var(--bad-s);color:var(--bad)}.t-d{background:var(--acc-s);color:var(--acc)}.t-m{background:var(--mute-s);color:var(--t2)}
+.pos{color:var(--warn)}.neg{color:var(--bad)}.zero{color:var(--t2)}
+.foot,.empty{padding:12px 16px;color:var(--t2);font-size:12.5px}.empty{padding:40px;text-align:center;font-size:14px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--t2);font-size:12.5px;margin:0 0 14px}
+.scrim{position:fixed;inset:0;background:rgba(10,18,32,.4);opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}.dh h2{font-size:16px;margin:0 auto 0 0}
+.x{background:none;border:0;font-size:22px;color:var(--t2);line-height:1}
+.db{padding:20px 22px;overflow:auto;flex:1}
+.cmp{display:grid;grid-template-columns:1fr 96px 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.side{padding:14px 16px;min-width:0}.side h3{margin:0 0 8px;font-size:13px;color:var(--t2);font-weight:600}
+.side dt{color:var(--t2);font-size:12px;margin-top:8px}.side dd{margin:0}.side dl{margin:0}
+.amt{font-size:20px;font-weight:600}
+pre{margin:2px 0 0;background:var(--bg);border-radius:6px;padding:8px;font-size:11.5px;white-space:pre-wrap;word-break:break-all;color:var(--t2)}
+.nil{color:var(--t2);padding:26px 0;text-align:center}
+.mid{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:solid var(--line);border-width:0 1px;text-align:center;padding:8px}.mid span{font-size:12px;color:var(--t2)}
+.hl{background:var(--warn-s);border-radius:3px;padding:0 3px}
+.form{margin-top:20px;display:grid;gap:10px}.form>b{font-weight:600}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:var(--acc-s)}.opt small{display:block;color:var(--t2)}
+.form textarea{width:100%}
+.log{margin-top:18px;color:var(--t2);font-size:12.5px;border-left:2px solid var(--line);padding-left:12px}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--t1);color:var(--bg);padding:9px 18px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.app{grid-template-columns:1fr}.sb{display:none}main{padding:16px}.strip{grid-template-columns:1fr 1fr}.strip>div:nth-child(2){border-right:0}.strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.cmp{grid-template-columns:1fr}.mid{flex-direction:row;border-width:1px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sb">
+ <div class="brand"><i></i>三方对账</div>
+ <button class="nav on" data-a="home">对账批次</button>
+ <button class="nav" data-a="todo">差异处理 <small id="navN">0</small></button>
+ <button class="nav">三方账单导入</button>
+ <button class="nav">我方交互台账</button>
+ <button class="nav">渠道配置</button>
+</nav>
+<main id="m"></main>
+</div>
+<div class="scrim" id="sc"></div>
+<aside class="drawer" id="dr" aria-hidden="true"></aside>
+<div class="toast" id="tt" role="status"></div>
+<script>
+var CH={ALIPAY:"支付宝",WECHAT:"微信支付",GRID_CORP:"电网企业",BANK_ICBC:"工商银行"};
+var BS={WT:["待对账","t-m"],PR:["对账中","t-d"],BL:["已平账","t-ok"],DF:["存在差异","t-w"],FL:["对账失败","t-b"]};
+var RT={MT:["完全平账","t-ok"],CD:["跨日延后平账","t-ok"],LO:["我方长款","t-b"],LE:["三方长款","t-b"],AM:["金额不一致","t-w"],SM:["状态不一致","t-w"]};
+var HS={NA:["无需处理","t-m"],PD:["待处理","t-w"],AC:["已自动补单","t-d"],RV:["已冲正/退回","t-d"],MA:["已人工调账平账","t-d"],IG:["已确认挂账","t-m"]};
+var AC={AC:["自动补单","按三方流水补记我方台账"],RV:["冲正 / 退回","向第三方发起冲正，资金退回"],MA:["人工调账平账","人工调整台账，使两边一致"],IG:["确认挂账 / 忽略","挂账待查，不再提示"]};
+var OPT={LO:["RV","IG"],LE:["AC","IG"],AM:["MA","RV","IG"],SM:["MA","RV","IG"]};
+var HINT={LO:"我方有、三方无：多为请求超时，三方实际未受理。",LE:"三方有、我方无：我方掉单，需补记台账。",AM:"两边都有记录，但金额不一致。",SM:"两边都有记录，但交易状态不一致。",CD:"该笔在三方次日账单中出现，已自动延后平账。"};
+function mk(ty,ln,en,la,ea,ls,es,h,bz,fee){return{ty:ty,ln:ln,en:en,la:la,ea:ea,ls:ls,es:es,h:h,bz:bz,fee:fee||0}}
+var B=[
+{no:"BFR-20261201-ALIPAY-01",ch:"ALIPAY",d:"2026-12-01",st:"DF",lc:18642,la:3281406.5,ec:18642,ea:3280922.8,file:"/recon/alipay/20261201.csv",s:"02:10",e:"02:14",rows:[
+ mk("MT","L1201000231","2026120122001000231",268,268,"成功","TRADE_SUCCESS","NA","BILL 70012045",.8),
+ mk("MT","L1201000232","2026120122001000232",1580,1580,"成功","TRADE_SUCCESS","NA","ORDER 88300212",4.74),
+ mk("CD","L1130235901","2026120100001135901",96.5,96.5,"成功","TRADE_SUCCESS","NA","BILL 70011987",.29),
+ mk("LO","L1201004417",null,399,null,"处理中/超时未知",null,"PD","ORDER 88300777"),
+ mk("AM","L1201006120","2026120122001006120",1200,1027.3,"成功","TRADE_SUCCESS","PD","BILL 70012310",3.08),
+ mk("LE",null,"2026120122001009901",null,88,null,"TRADE_SUCCESS","PD","—",.26),
+ mk("SM","L1201008832","2026120122001008832",350,350,"处理中/超时未知","TRADE_SUCCESS","PD","ORDER 88300901",1.05),
+ mk("SM","L1201001205","2026120122001001205",720,720,"失败","TRADE_SUCCESS","RV","ORDER 88300455",2.16)]},
+{no:"BFR-20261201-WECHAT-01",ch:"WECHAT",d:"2026-12-01",st:"DF",lc:12307,la:2105880,ec:12307,ea:2105860,file:"/recon/wechat/20261201.csv",s:"02:15",e:"02:18",rows:[
+ mk("MT","L1201002001","4200002026120100021",640,640,"成功","SUCCESS","NA","ORDER 88301020",3.84),
+ mk("AM","L1201002077","4200002026120100077",520,500,"成功","SUCCESS","PD","BILL 70012501",3),
+ mk("CD","L1130239912","4200002026120100112",88,88,"成功","SUCCESS","NA","BILL 70011990",.53)]},
+{no:"BFR-20261201-GRID_CORP-01",ch:"GRID_CORP",d:"2026-12-01",st:"BL",lc:864,la:412300,ec:864,ea:412300,file:"/recon/grid/20261201.txt",s:"03:00",e:"03:02"},
+{no:"BFR-20261201-BANK_ICBC-01",ch:"BANK_ICBC",d:"2026-12-01",st:"PR",lc:2210,la:9860000,file:"/recon/icbc/20261201.dat",s:"03:20"},
+{no:"BFR-20261130-ALIPAY-01",ch:"ALIPAY",d:"2026-11-30",st:"BL",lc:17981,la:3105220.4,ec:17981,ea:3105220.4,file:"/recon/alipay/20261130.csv",s:"02:10",e:"02:13"}];
+var V=-1,F="all",Q="",SEL=null;
+var $=function(i){return document.getElementById(i)};
+function m(v){return v==null?"—":v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function c(v){return v==null?"—":v.toLocaleString("zh-CN")}
+function dif(a,b){return (a||0)-(b||0)}
+function pend(b){return b.rows?b.rows.filter(function(r){return r.h==="PD"}).length:0}
+function stat(b){return b.rows?(pend(b)?"DF":"BL"):b.st}
+function fd(v){return'<span class="num '+(v>0?"pos":v<0?"neg":"zero")+'">'+(v>0?"+":"")+m(v)+'</span>'}
+function tag(x){return'<span class="tag '+x[1]+'">'+x[0]+'</span>'}
+function allPend(){return B.reduce(function(n,b){return n+pend(b)},0)}
+function home(){
+ var dfn=B.filter(function(b){return stat(b)==="DF"}).length,pr=B.filter(function(b){return b.st==="PR"||b.st==="WT"}).length;
+ return'<div class="top"><h1>对账批次</h1><select aria-label="账期"><option>账期：2026-12-01 起</option></select><select aria-label="渠道"><option>全部渠道</option>'+Object.keys(CH).map(function(k){return'<option>'+CH[k]+'</option>'}).join("")+'</select><button class="btn pri" data-a="imp">导入三方账单</button></div>'+
+ '<section class="strip"><div><span>批次数</span><b class="num">'+B.length+'</b><small>近两个账期</small></div><div><span>存在差异的批次</span><b class="num">'+dfn+'</b></div><div><span>待处理差异笔数</span><b class="num neg">'+allPend()+'</b></div><div><span>对账中 / 待对账</span><b class="num">'+pr+'</b></div></section>'+
+ '<section class="panel"><div class="wrap"><table><thead><tr><th>批次 / 渠道</th><th>账期</th><th>批次状态</th><th class="rt">我方笔数 / 金额</th><th class="rt">三方笔数 / 金额</th><th class="rt">金额差</th><th class="rt">平账笔数</th><th class="rt">差异笔数</th></tr></thead><tbody>'+
+ B.map(function(b,i){var s=stat(b),d=pend(b);return'<tr class="r" tabindex="0" data-b="'+i+'"><td>'+CH[b.ch]+'<span class="sub num">'+b.no+'</span></td><td class="num">'+b.d+'</td><td>'+tag(BS[s])+'</td><td class="rt num">'+c(b.lc)+'<span class="sub">'+m(b.la)+'</span></td><td class="rt num">'+c(b.ec)+'<span class="sub">'+m(b.ea)+'</span></td><td class="rt">'+(b.ea==null?"—":fd(dif(b.la,b.ea)))+'</td><td class="rt num">'+(b.ea==null?"—":c(b.lc-d))+'</td><td class="rt num '+(d?"neg":"zero")+'">'+(b.ea==null?"—":d)+'</td></tr>'}).join("")+'</tbody></table></div><div class="foot">点击批次进入逐笔明细。差异笔数随处置结果实时更新。</div></section>'}
+function detail(){
+ var b=B[V],p=pend(b),s=stat(b),n=b.rows?b.rows.length:0,mt=b.lc-p;
+ var cnt=function(f){return b.rows?b.rows.filter(f).length:0};
+ var T=[["all","全部",function(){return 1}],["pd","待处理",function(r){return r.h==="PD"}]].concat(Object.keys(RT).map(function(k){return[k,RT[k][0],function(r){return r.ty===k}]}));
+ var cur=T.filter(function(t){return t[0]===F})[0]||T[0];
+ var L=(b.rows||[]).filter(function(r){return cur[2](r)&&(!Q||(r.ln||"").indexOf(Q)>-1||(r.en||"").indexOf(Q)>-1||r.bz.indexOf(Q)>-1)});
+ return'<div class="crumb"><button data-a="home">对账批次</button> / '+b.no+'</div>'+
+ '<div class="top"><h1>'+CH[b.ch]+' · '+b.d+'</h1>'+tag(BS[s])+'<button class="btn">重新对账</button></div>'+
+ '<p class="meta"><span>渠道编码 '+b.ch+'</span><span>账单文件 '+b.file+'</span><span>开始 '+b.s+'</span><span>结束 '+(b.e||"—")+'</span></p>'+
+ '<section class="strip"><div><span>我方（交互台账）</span><b class="num">'+m(b.la)+'</b><small class="num">'+c(b.lc)+' 笔</small></div><div><span>三方（对账单）</span><b class="num">'+m(b.ea)+'</b><small class="num">'+c(b.ec)+' 笔</small></div><div><span>金额差（我方 − 三方）</span><b>'+(b.ea==null?"—":fd(dif(b.la,b.ea)))+'</b></div><div><span>平账 / 差异</span><b class="num">'+c(mt)+' / <span class="'+(p?"neg":"zero")+'">'+p+'</span></b><div class="bar"><i style="width:'+(b.lc?mt/b.lc*100:0)+'%;background:var(--ok)"></i><i style="width:'+(b.lc?p/b.lc*100:0)+'%;background:var(--warn)"></i></div></div></section>'+
+ '<section class="panel"><div class="tools"><div class="tabs">'+T.map(function(t){return'<button class="tab'+(F===t[0]?" on":"")+'" data-f="'+t[0]+'">'+t[1]+'<em class="num">'+cnt(t[2])+'</em></button>'}).join("")+'</div><input type="search" id="q" placeholder="搜索流水号或业务单据" value="'+Q+'" aria-label="搜索"></div>'+
+ (b.rows?'<div class="wrap"><table><thead><tr><th>关联流水号</th><th>对账结果</th><th class="rt">我方金额</th><th class="rt">三方金额</th><th class="rt">差异金额</th><th>我方 / 三方状态</th><th>处置状态</th></tr></thead><tbody>'+
+ (L.length?L.map(function(r){var i=b.rows.indexOf(r);return'<tr class="r'+(SEL===i?" sel":"")+'" tabindex="0" data-i="'+i+'"><td class="num">'+(r.ln||r.en)+'<span class="sub">'+r.bz+'</span></td><td>'+tag(RT[r.ty])+'</td><td class="rt num">'+m(r.la)+'</td><td class="rt num">'+m(r.ea)+'</td><td class="rt">'+fd(dif(r.la,r.ea))+'</td><td>'+(r.ls||"无记录")+'<span class="sub">'+(r.es||"无记录")+'</span></td><td>'+tag(HS[r.h])+'</td></tr>'}).join(""):'<tr><td colspan="7" class="empty">没有符合条件的明细。</td></tr>')+'</tbody></table></div><div class="foot">示例仅展示异常与抽样明细，点击一行查看双边凭证并处置。</div>'
+ :'<div class="empty">'+(b.st==="BL"?"该批次已整体平账，没有差异明细。":"批次尚未完成对账，生成明细后会显示在这里。")+'</div>')+'</section>'}
+function render(){$("m").innerHTML=V<0?home():detail();$("navN").textContent=allPend()}
+function ts(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
+function pane(r,i){
+ var d=dif(r.la,r.ea),tm="2026-12-01 "+(9+i)+":"+(i*7%50+10)+":"+(i*13%50+10),hl=function(v){return r.ty==="AM"?'<span class="hl">'+m(v)+'</span>':m(v)};
+ var L=r.ln?'<h3>我方台账</h3><div class="amt num">'+hl(r.la)+'<small class="sub" style="display:inline"> CNY</small></div><dl><dt>我方流水号</dt><dd class="num">'+r.ln+'</dd><dt>业务单据</dt><dd>'+r.bz+'</dd><dt>交互状态</dt><dd>'+r.ls+'</dd><dt>交互时间</dt><dd class="num">'+tm+'</dd><dt>请求报文</dt><dd><pre>{"out_trade_no":"'+r.ln+'","amount":'+r.la+'}</pre></dd><dt>响应报文</dt><dd><pre>'+(r.es&&r.ty!=="LO"?'{"code":"'+r.es+'","trade_no":"'+r.en+'"}':'(无响应，调用超时)')+'</pre></dd></dl>':'<h3>我方台账</h3><div class="nil">我方无此笔记录</div>';
+ var R_=r.en||r.ty!=="LO"?'<h3>三方对账单</h3><div class="amt num">'+hl(r.ea)+'</div><dl><dt>三方流水号</dt><dd class="num">'+r.en+'</dd><dt>我方参考流水号</dt><dd class="num">'+(r.ln||"（空）")+'</dd><dt>手续费</dt><dd class="num">'+m(r.fee)+'</dd><dt>三方交易状态</dt><dd>'+r.es+'</dd><dt>三方交易时间</dt><dd class="num">'+tm+'</dd><dt>原始行数据</dt><dd><pre>'+[r.en,r.ln||"",r.ea,r.fee,r.es].join(",")+'</pre></dd></dl>':'<h3>三方对账单</h3><div class="nil">三方无此笔记录</div>';
+ return'<div class="cmp"><div class="side">'+L+'</div><div class="mid"><span>差异金额</span><b class="num">'+fd(d)+'</b></div><div class="side">'+R_+'</div></div>'}
+function drawer(i){
+ var b=B[V],r=b.rows[i];SEL=i;
+ var pd=r.h==="PD",o=OPT[r.ty]||[];
+ $("dr").innerHTML='<div class="dh"><h2 class="num">'+(r.ln||r.en)+'</h2>'+tag(RT[r.ty])+tag(HS[r.h])+'<button class="x" data-a="cl" aria-label="关闭">×</button></div><div class="db">'+pane(r,i)+
+ (HINT[r.ty]?'<div class="log">'+HINT[r.ty]+'</div>':"")+
+ (pd?'<div class="form"><b>选择处置方式</b>'+o.map(function(k,j){return'<label class="opt"><input type="radio" name="ac" value="'+k+'"'+(j?"":" checked")+'><span>'+AC[k][0]+(j?"":"（推荐）")+'<small>'+AC[k][1]+'</small></span></label>'}).join("")+'<textarea id="nt" rows="3" placeholder="处置动作说明，例如：已与渠道核对，回单编号…"></textarea></div>':
+ (r.h!=="NA"?'<div class="log">'+HS[r.h][0]+'。'+(r.nt||"")+'<br>处理人：'+(r.who||"系统")+(r.ht?" · "+r.ht:"")+'</div>':""))+
+ '</div><div class="df">'+(pd?'<button class="btn" data-a="cl">稍后处理</button><button class="btn pri" data-a="ok">确认处置</button>':'<button class="btn" data-a="cl">关闭</button>')+'</div>';
+ $("dr").classList.add("on");$("sc").classList.add("on");$("dr").setAttribute("aria-hidden","false");render()}
+function cl(){SEL=null;$("dr").classList.remove("on");$("sc").classList.remove("on");$("dr").setAttribute("aria-hidden","true");if(V>=0)render()}
+var tm;function toast(t){var e=$("tt");e.textContent=t;e.classList.add("on");clearTimeout(tm);tm=setTimeout(function(){e.classList.remove("on")},2400)}
+document.onclick=function(e){
+ var t=e.target.closest("[data-a],[data-b],[data-i],[data-f]");if(!t)return;
+ if(t.dataset.b!=null){V=+t.dataset.b;F="all";Q="";render();return}
+ if(t.dataset.i!=null){drawer(+t.dataset.i);return}
+ if(t.dataset.f){F=t.dataset.f;render();return}
+ var a=t.dataset.a;
+ if(a==="home"){cl();V=-1;render()}
+ else if(a==="todo"){cl();V=B.findIndex(function(b){return pend(b)});if(V<0){V=-1;toast("没有待处理的差异")}else{F="pd";Q=""}render()}
+ else if(a==="cl")cl();
+ else if(a==="imp")toast("请选择渠道对应的账单文件（CSV / TXT）");
+ else if(a==="ok"){var r=B[V].rows[SEL],v=document.querySelector('input[name=ac]:checked').value;r.h=v;r.nt=$("nt").value||"无补充说明";r.who="当前用户";r.ht=ts();var b=B[V];cl();toast(AC[v][0]+"已完成"+(pend(b)?"":"，批次已平账"))}
+};
+document.onkeydown=function(e){if(e.key==="Escape")cl();if(e.key==="Enter"){var t=e.target.closest("tr.r");if(t)t.click()}};
+document.addEventListener("input",function(e){if(e.target.id==="q"){Q=e.target.value.trim();var p=e.target.selectionStart;render();var q=$("q");q.focus();q.setSelectionRange(p,p)}});
+render();
+</script>
+</body>
+</html>

@@ -8,6 +8,8 @@
 @name(label='流程定义', plural='business_process_definitions')
 @entity
 @revision
+@graph(vertex='business_process_node', edge='business_process_transition',
+       instance='business_process_instance')
 business_process_definition<
 
   @name(label='标识')
@@ -164,6 +166,7 @@ business_process_transition<
 @name(label='流程实例', plural='business_process_instances')
 @entity
 @revision
+@graph(vertex='business_process_node_instance', edge='business_process_transition_instance')
 business_process_instance<
 
   @name(label='标识')
@@ -221,16 +224,148 @@ business_process_instance<
   @persistence(name='lmt')
   last_modified_time: now,
 
+  @name(label='节点实例列表', singular='node')
+  nodes: &business_process_node_instance(business_process_instance)[],
+
   @name(label='执行流列表', singular='execution')
   executions: &business_process_execution(business_process_instance)[],
 
+  @name(label='任务列表', singular='task')
+  tasks: &business_process_task(business_process_instance)[],
+
   @name(label='流程变量列表', singular='variable')
-  variables: &business_process_variable(business_process_instance)[]
+  variables: &business_process_variable(business_process_instance)[],
+
+  @name(label='流转历史列表', singular='history')
+  histories: &business_process_history(business_process_instance)[]
+>
+
+// 实例节点（由 business_process_node 实例化而来，支持单实例加签与状态追踪）
+@persistence(name='tn_bpe_bizprocndinst')
+@name(label='流程节点实例', singular='business_process_node_instance', plural='business_process_node_instances')
+business_process_node_instance<
+
+  @name(label='标识')
+  @persistence(name='bizprocndinstid')
+  id!!: long,
+
+  @name(label='流程实例')
+  @persistence(name='bizprocinstid')
+  business_process_instance: &business_process_instance(id),
+
+  @name(label='模板节点')
+  @persistence(name='bizprocndid')
+  node: &business_process_node(id),
+
+  // 注意：多实例都会复制同一套节点编码，此处用非空 ! 而非全局唯一 !+
+  @name(label='节点编码')
+  @persistence(name='bizprocndcd')
+  code!: string(30),
+
+  @name(label='节点名称')
+  @persistence(name='bizprocndnm')
+  name: string(100),
+
+  @name(label='节点类型')
+  @persistence(name='bizprocndtyp')
+  type: enum[
+    ST:START('开始事件'),
+    UT:USER_TASK('人工任务'),
+    SV:SERVICE_TASK('服务任务'),
+    EG:EXCLUSIVE_GATEWAY('排他网关'),
+    PG:PARALLEL_GATEWAY('并行网关'),
+    IG:INCLUSIVE_GATEWAY('包容网关'),
+    TM:TIMER('定时事件'),
+    ND:END('结束事件')
+  ],
+
+  @name(label='办理人表达式')
+  @persistence(name='asgnexpr')
+  assignee_expression: string(200),
+
+  @name(label='执行表达式')
+  @persistence(name='actexpr')
+  action_expression: string(500),
+
+  @name(label='关联表单标识')
+  @persistence(name='frmkey')
+  form_key: string(100),
+
+  @name(label='超时表达式')
+  @persistence(name='tmoutexpr')
+  timeout_expression: string(100),
+
+  @name(label='节点运行状态')
+  @persistence(name='sts')
+  status: enum[
+    WT:WAITING('未开始'),
+    RN:RUNNING('执行中'),
+    CP:COMPLETED('已完成'),
+    SK:SKIPPED('已跳过'),
+    RJ:REJECTED('已驳回')
+  ],
+
+  @name(label='进入时间')
+  @persistence(name='enttm')
+  entered_time: datetime,
+
+  @name(label='完成时间')
+  @persistence(name='cmptm')
+  completed_time: datetime,
+
+  @name(label='流出连线实例', singular='transition')
+  transitions: &business_process_transition_instance(source)[]
+>
+
+// 实例连线（由 business_process_transition 实例化并重映射 source/target）
+@persistence(name='tv_bpe_bizproctrnsninst')
+@name(label='流转连线实例', plural='business_process_transition_instances')
+@value
+business_process_transition_instance<
+
+  @name(label='源节点实例')
+  @persistence(name='bizprocndinstsrcid')
+  source!!: &business_process_node_instance(id),
+
+  @name(label='目标节点实例')
+  @persistence(name='bizprocndinsttgtid')
+  target!!: &business_process_node_instance(id),
+
+  @name(label='连线名称')
+  @persistence(name='trnsnnm')
+  name: string(100),
+
+  @name(label='条件表达式')
+  @persistence(name='condexpr')
+  condition_expression: string(500),
+
+  @name(label='优先级')
+  @persistence(name='prio')
+  priority: integer,
+
+  @name(label='是否默认分支')
+  @persistence(name='dfltflg')
+  is_default: enum[
+    Y:YES('是'),
+    N:NO('否')
+  ],
+
+  @name(label='是否已流转')
+  @persistence(name='trvsflg')
+  is_traversed: enum[
+    Y:YES('是'),
+    N:NO('否')
+  ],
+
+  @name(label='流转时间')
+  @persistence(name='trvstm')
+  traversed_time: datetime
 >
 
 // 执行令牌（Token）：用于支持并行网关/包容网关的多分支并发推进与汇聚
 @persistence(name='tn_bpe_bizprocexec')
 @name(label='流程执行流', singular='business_process_execution', plural='business_process_executions')
+@tree
 business_process_execution<
 
   @name(label='标识')
@@ -245,9 +380,9 @@ business_process_execution<
   @persistence(name='prntexecid')
   parent_execution: &business_process_execution(id),
 
-  @name(label='当前节点')
-  @persistence(name='currndid')
-  current_node: &business_process_node(id),
+  @name(label='当前节点实例')
+  @persistence(name='currndinstid')
+  current_node_instance: &business_process_node_instance(id),
 
   @name(label='执行状态')
   @persistence(name='sts')
@@ -280,7 +415,11 @@ business_process_task<
   @persistence(name='bizprocexecid')
   execution: &business_process_execution(id),
 
-  @name(label='流程节点')
+  @name(label='实例节点')
+  @persistence(name='bizprocndinstid')
+  node_instance: &business_process_node_instance(id),
+
+  @name(label='模板节点')
   @persistence(name='bizprocndid')
   node: &business_process_node(id),
 
@@ -384,7 +523,11 @@ business_process_history<
   @persistence(name='bizprocinstid')
   business_process_instance: &business_process_instance(id),
 
-  @name(label='流程节点')
+  @name(label='实例节点')
+  @persistence(name='bizprocndinstid')
+  node_instance: &business_process_node_instance(id),
+
+  @name(label='模板节点')
   @persistence(name='bizprocndid')
   node: &business_process_node(id),
 

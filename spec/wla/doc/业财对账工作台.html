@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>业财对账工作台</title>
+<style>
+:root{--ink:#17243a;--side:#14213a;--side-t:#aab6cb;--bg:#eef1f5;--panel:#fff;--line:#dde2ea;--t1:#1a2333;--t2:#5c687c;--acc:#0f6e8c;--acc-s:#e1f0f5;--ok:#2e7d5b;--ok-s:#e3f2ea;--warn:#a96a0f;--warn-s:#fbf0dc;--bad:#b83a3a;--bad-s:#f9e5e5;--mute:#6b7488;--mute-s:#eceff4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6ebf4;--side:#0d1626;--side-t:#8f9cb3;--bg:#121a2a;--panel:#18223a;--line:#2a3652;--t1:#e6ebf4;--t2:#9aa6bd;--acc:#4fb3d1;--acc-s:#163446;--ok:#5fc08f;--ok-s:#173a2b;--warn:#e0a54a;--warn-s:#3d2f14;--bad:#ee7b7b;--bad-s:#412022;--mute:#9aa6bd;--mute-s:#222d47;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#e6ebf4;--side:#0d1626;--side-t:#8f9cb3;--bg:#121a2a;--panel:#18223a;--line:#2a3652;--t1:#e6ebf4;--t2:#9aa6bd;--acc:#4fb3d1;--acc-s:#163446;--ok:#5fc08f;--ok-s:#173a2b;--warn:#e0a54a;--warn-s:#3d2f14;--bad:#ee7b7b;--bad-s:#412022;--mute:#9aa6bd;--mute-s:#222d47;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--t1);font:14px/1.55 "PingFang SC","Noto Sans SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+.num{font-variant-numeric:tabular-nums;font-family:"DIN Alternate","Roboto Mono","SF Mono",Consolas,"PingFang SC",monospace;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:208px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--side-t);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:15px;padding:0 8px 18px}
+.brand i{width:26px;height:26px;border-radius:6px;background:linear-gradient(90deg,#4fb3d1 50%,#e0a54a 50%);display:block}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 10px;border-radius:6px}
+.nav:hover{background:rgba(255,255,255,.07)}
+.nav.on{background:rgba(79,179,209,.18);color:#fff}
+.nav small{float:right;background:var(--bad);color:#fff;border-radius:9px;padding:0 7px;font-size:11px}
+main{padding:20px 28px 40px;min-width:0}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.top h1{font-size:20px;margin:0;font-weight:650;margin-right:auto}
+select,input[type=search],textarea{font:inherit;background:var(--panel);color:var(--t1);border:1px solid var(--line);border-radius:6px;padding:7px 10px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--t1);border-radius:6px;padding:7px 14px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.strip>div{padding:14px 18px;border-right:1px solid var(--line)}
+.strip>div:last-child{border:0}
+.strip span{color:var(--t2);font-size:12.5px}
+.strip b{display:block;font-size:22px;font-weight:600;margin-top:2px}
+.strip .neg{color:var(--bad)}
+.bar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--mute-s);margin-top:10px}
+.bar i{display:block;transition:width .3s}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;margin-right:auto}
+.tab{background:none;border:0;padding:6px 12px;border-radius:6px;color:var(--t2)}
+.tab.on{background:var(--acc-s);color:var(--acc);font-weight:600}
+.tab em{font-style:normal;margin-left:4px;opacity:.8}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th{font-weight:500;color:var(--t2);text-align:left;padding:9px 16px;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.r{cursor:pointer}
+tr.r:hover td{background:var(--acc-s)}
+tr.sel td{background:var(--acc-s)}
+td.r,th.r{text-align:right}
+.sub{display:block;color:var(--t2);font-size:12px}
+.tag{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12.5px}
+.t-ok{background:var(--ok-s);color:var(--ok)}.t-diff{background:var(--warn-s);color:var(--warn)}.t-bad{background:var(--bad-s);color:var(--bad)}.t-done{background:var(--acc-s);color:var(--acc)}
+.pos{color:var(--warn)}.neg{color:var(--bad)}.zero{color:var(--t2)}
+.foot{padding:10px 16px;color:var(--t2);font-size:12.5px}
+.empty{padding:40px;text-align:center;color:var(--t2)}
+.scrim{position:fixed;inset:0;background:rgba(10,18,32,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:16px;margin:0;margin-right:auto}
+.x{background:none;border:0;font-size:20px;color:var(--t2);line-height:1}
+.db{padding:20px 22px;overflow:auto;flex:1}
+.cmp{display:grid;grid-template-columns:1fr 92px 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.side{padding:14px 16px}
+.side h3{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--t2)}
+.side dl{margin:0}.side dt{color:var(--t2);font-size:12px;margin-top:8px}.side dd{margin:0}
+.side .amt{font-size:20px;font-weight:600}
+.mid{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;padding:8px}
+.mid span{font-size:12px;color:var(--t2)}
+.mid b{font-size:16px}
+.hl{background:var(--warn-s);border-radius:3px;padding:0 3px}
+.form{margin-top:20px;display:grid;gap:12px}
+.form label{display:grid;gap:5px;color:var(--t2);font-size:12.5px}
+.form select,.form textarea{width:100%;color:var(--t1)}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.log{margin-top:18px;color:var(--t2);font-size:12.5px;border-left:2px solid var(--line);padding-left:12px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:860px){.app{grid-template-columns:1fr}aside{display:none}main{padding:16px}.strip{grid-template-columns:1fr 1fr}.strip>div:nth-child(2){border-right:0}.strip>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.cmp{grid-template-columns:1fr}.mid{flex-direction:row;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><i></i>业财对账</div>
+ <button class="nav on">对账工作台</button>
+ <button class="nav">对账单管理</button>
+ <button class="nav">差异处理 <small id="navN">0</small></button>
+ <button class="nav">自动匹配规则</button>
+ <button class="nav">往来单位</button>
+ <button class="nav">导出记录</button>
+</aside>
+<main>
+ <div class="top">
+  <h1>业务账 × 财务账 对账</h1>
+  <select aria-label="对账期间"><option>2026年11月</option><option>2026年10月</option><option>2026年9月</option></select>
+  <select aria-label="账套"><option>华东事业部 · 应收</option><option>华东事业部 · 应付</option></select>
+  <button class="btn" id="rerun">重新匹配</button>
+  <button class="btn pri" id="export">导出差异清单</button>
+ </div>
+ <section class="strip" aria-label="对账概览">
+  <div><span>业务账合计</span><b class="num" id="sBiz"></b></div>
+  <div><span>财务账合计</span><b class="num" id="sFin"></b></div>
+  <div><span>差额（业务 − 财务）</span><b class="num" id="sDiff"></b></div>
+  <div><span>已平账 <em id="sRate" style="font-style:normal"></em></span><b class="num" id="sCnt"></b><div class="bar" id="bar"></div></div>
+ </section>
+ <section class="panel">
+  <div class="tools">
+   <div class="tabs" id="tabs"></div>
+   <input type="search" id="q" placeholder="搜索单号或往来单位" aria-label="搜索">
+  </div>
+  <div class="wrap"><table>
+   <thead><tr><th>业务单号</th><th>往来单位</th><th class="r">业务金额</th><th class="r">财务金额</th><th class="r">差额</th><th>状态</th></tr></thead>
+   <tbody id="tb"></tbody>
+  </table></div>
+  <div class="foot" id="foot"></div>
+ </section>
+</main>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="dr" aria-hidden="true" style="display:flex;background:var(--panel);color:var(--t1);padding:0;gap:0"></aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var R=[
+{id:"SO-20261103-018",p:"苏州曜光电子有限公司",d:"11-03",b:128600,f:128600,s:"ok"},
+{id:"SO-20261104-007",p:"杭州启衡贸易有限公司",d:"11-04",b:56400,f:54900,s:"diff",h:"财务入账含 1,500 元现金折扣，业务单未体现"},
+{id:"SO-20261105-022",p:"上海瑞谷科技股份",d:"11-05",b:312000,f:null,s:"nofin",h:"发货已确认，财务尚未开票入账"},
+{id:"SO-20261106-003",p:"宁波拓海供应链",d:"11-06",b:84250,f:84250,s:"ok"},
+{id:"SO-20261107-015",p:"南京澜心医疗器械",d:"11-07",b:47800,f:47880,s:"diff",h:"疑似录入错位：47,800 / 47,880"},
+{id:"SO-20261110-009",p:"无锡云岚新材料",d:"11-10",b:203500,f:203500,s:"ok"},
+{id:"SO-20261111-031",p:"苏州曜光电子有限公司",d:"11-11",b:19990,f:null,s:"nofin",h:"客户预付款，待财务认领"},
+{id:"—",p:"合肥微澜信息技术",d:"11-12",b:null,f:36000,s:"nobiz",h:"银行回款已入账，无对应业务单"},
+{id:"SO-20261113-004",p:"杭州启衡贸易有限公司",d:"11-13",b:92300,f:92300,s:"ok"},
+{id:"SO-20261114-026",p:"常州恒锐机械",d:"11-14",b:150000,f:148500,s:"diff",h:"汇率差异 1,500 元（USD 结算）"},
+{id:"SO-20261117-011",p:"上海瑞谷科技股份",d:"11-17",b:68800,f:68800,s:"ok"},
+{id:"SO-20261118-002",p:"嘉兴泽源化工",d:"11-18",b:271400,f:271400,s:"ok"},
+{id:"SO-20261120-019",p:"宁波拓海供应链",d:"11-20",b:33600,f:33600,s:"done",r:"已核销",n:"已于11-21核对回单"},
+{id:"SO-20261121-008",p:"南京澜心医疗器械",d:"11-21",b:75200,f:73200,s:"done",r:"运费代垫",n:"运费 2,000 元由客户承担"}
+];
+var ST={ok:["已匹配","t-ok"],diff:["金额差异","t-diff"],nofin:["财务未记","t-bad"],nobiz:["业务未记","t-bad"],done:["已处理","t-done"]};
+var F="all",Q="",SEL=null;
+var $=function(i){return document.getElementById(i)};
+function m(v){return v==null?"—":v.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function diff(r){return (r.b||0)-(r.f||0)}
+function open_(r){return r.s==="diff"||r.s==="nofin"||r.s==="nobiz"}
+function dcell(r){if(r.s==="ok")return'<span class="zero">0.00</span>';var d=diff(r);return'<span class="'+(r.s==="done"?"zero":d>0?"pos":"neg")+'">'+(d>0?"+":"")+m(d)+'</span>'}
+function match(r){return !Q||r.id.indexOf(Q)>-1||r.p.indexOf(Q)>-1}
+function tabs(){
+ var c={all:R.length,todo:R.filter(open_).length,ok:R.filter(function(r){return r.s==="ok"}).length,done:R.filter(function(r){return r.s==="done"}).length};
+ var L=[["all","全部"],["todo","待处理"],["ok","已匹配"],["done","已处理"]];
+ $("tabs").innerHTML=L.map(function(t){return'<button class="tab'+(F===t[0]?" on":"")+'" data-f="'+t[0]+'">'+t[1]+'<em class="num">'+c[t[0]]+'</em></button>'}).join("");
+ $("navN").textContent=c.todo;
+}
+function sum(){
+ var B=0,Fn=0,n=R.length,ok=0,dn=0;
+ R.forEach(function(r){B+=r.b||0;Fn+=r.f||0;if(r.s==="ok")ok++;if(r.s==="done")dn++});
+ var d=B-Fn;
+ $("sBiz").textContent="¥"+m(B);$("sFin").textContent="¥"+m(Fn);
+ $("sDiff").textContent=(d>0?"+":"")+"¥"+m(d);$("sDiff").className="num"+(d?" neg":"");
+ $("sCnt").textContent=(ok+dn)+" / "+n+" 笔";
+ $("sRate").textContent=Math.round((ok+dn)/n*100)+"%";
+ $("bar").innerHTML='<i style="width:'+ok/n*100+'%;background:var(--ok)"></i><i style="width:'+dn/n*100+'%;background:var(--acc)"></i><i style="width:'+(n-ok-dn)/n*100+'%;background:var(--warn)"></i>';
+}
+function rows(){
+ var L=R.filter(function(r){
+  if(!match(r))return false;
+  if(F==="todo")return open_(r);
+  if(F==="ok"||F==="done")return r.s===F;
+  return true});
+ $("tb").innerHTML=L.length?L.map(function(r){
+  var i=R.indexOf(r),s=ST[r.s];
+  return'<tr class="r'+(SEL===i?" sel":"")+'" data-i="'+i+'" tabindex="0"><td class="num">'+r.id+'<span class="sub">'+r.d+'</span></td><td>'+r.p+'</td><td class="r num">'+m(r.b)+'</td><td class="r num">'+m(r.f)+'</td><td class="r num">'+dcell(r)+'</td><td><span class="tag '+s[1]+'">'+s[0]+'</span>'+(r.h&&open_(r)?'<span class="sub">'+r.h.slice(0,16)+(r.h.length>16?"…":"")+'</span>':"")+'</td></tr>'}).join(""):'<tr><td colspan="6" class="empty">没有符合条件的记录。换个筛选条件试试。</td></tr>';
+ $("foot").textContent="共 "+L.length+" 条记录，点击一行查看双边明细并处理。";
+}
+function paint(){tabs();sum();rows()}
+function drawer(i){
+ var r=R[i];SEL=i;rows();
+ var d=diff(r),s=ST[r.s],done=r.s==="done"||r.s==="ok";
+ var hl=function(x){return r.s==="diff"?'<span class="hl">'+m(x)+'</span>':m(x)};
+ $("dr").innerHTML='<div class="dh"><h2>'+(r.id==="—"?"未关联业务单":r.id)+'</h2><span class="tag '+s[1]+'">'+s[0]+'</span><button class="x" id="cl" aria-label="关闭">×</button></div>'+
+ '<div class="db"><div style="margin-bottom:12px;color:var(--t2)">'+r.p+' · 2026-'+r.d+'</div>'+
+ '<div class="cmp"><div class="side"><h3>业务账（订单系统）</h3><div class="amt num">'+hl(r.b)+'</div><dl><dt>单据状态</dt><dd>'+(r.b==null?"无对应单据":"已发货确认")+'</dd><dt>业务日期</dt><dd>2026-'+r.d+'</dd></dl></div>'+
+ '<div class="mid"><span>差额</span><b class="num '+(d?(r.s==="done"?"zero":"neg"):"zero")+'">'+(d>0?"+":"")+m(d)+'</b></div>'+
+ '<div class="side"><h3>财务账（总账凭证）</h3><div class="amt num">'+hl(r.f)+'</div><dl><dt>凭证状态</dt><dd>'+(r.f==null?"尚未入账":"已过账")+'</dd><dt>入账日期</dt><dd>'+(r.f==null?"—":"2026-"+r.d)+'</dd></dl></div></div>'+
+ (r.h&&!done?'<div class="log">系统提示：'+r.h+'</div>':"")+
+ (r.s==="done"?'<div class="log">处理结果：'+r.r+'。'+r.n+'</div>':"")+
+ (r.s==="ok"?'<div class="log">系统已按“单号 + 金额”规则自动匹配，无需处理。</div>':"")+
+ (done?"":'<div class="form"><label>差异原因<select id="rs"><option>现金折扣</option><option>汇率差异</option><option>运费代垫</option><option>录入错误，需更正</option><option>时间性差异，下期核销</option></select></label><label>处理说明<textarea id="nt" rows="3" placeholder="例如：已与客户核对回单，下期核销"></textarea></label></div>')+
+ '</div><div class="df">'+(done?'<button class="btn" id="cl2">关闭</button>':'<button class="btn" id="ret">退回业务复核</button><button class="btn pri" id="ok">确认并平账</button>')+'</div>';
+ $("dr").classList.add("on");$("scrim").classList.add("on");$("dr").setAttribute("aria-hidden","false");
+ var c=function(){close_()};$("cl").onclick=c;if($("cl2"))$("cl2").onclick=c;
+ if($("ok"))$("ok").onclick=function(){r.r=$("rs").value;r.n=$("nt").value||"无补充说明";r.s="done";close_();paint();toast("已平账："+(r.id==="—"?r.p:r.id))};
+ if($("ret"))$("ret").onclick=function(){close_();toast("已退回业务部门复核")};
+}
+function close_(){SEL=null;$("dr").classList.remove("on");$("scrim").classList.remove("on");$("dr").setAttribute("aria-hidden","true");rows()}
+var tt;function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},2200)}
+$("tabs").onclick=function(e){var f=e.target.closest(".tab");if(f){F=f.dataset.f;paint()}};
+$("q").oninput=function(e){Q=e.target.value.trim();rows()};
+$("tb").onclick=function(e){var t=e.target.closest("tr.r");if(t)drawer(+t.dataset.i)};
+$("tb").onkeydown=function(e){if(e.key==="Enter"){var t=e.target.closest("tr.r");if(t)drawer(+t.dataset.i)}};
+$("scrim").onclick=close_;
+document.onkeydown=function(e){if(e.key==="Escape")close_()};
+$("rerun").onclick=function(){toast("已按当前规则重新匹配，结果无变化")};
+$("export").onclick=function(){toast("差异清单已生成："+R.filter(open_).length+" 条待处理记录")};
+$("dr").style.display="flex";
+paint();
+</script>
+</body>
+</html>
