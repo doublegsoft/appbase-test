@@ -88,7 +88,7 @@ charge_rule<
 
   @persistence(name='chgrulenm')
   @name(label='规则名称')
-  name!: string(128),
+  name! = 'XXX': string(128),
 
   @persistence(name='chnlcd')
   @name(label='通道编码')
@@ -144,11 +144,11 @@ charge_policy<
 
   @persistence(name='chgpolnm')
   @name(label='策略名称')
-  name!: string(128),
+  name! = 'XXX': string(128),
 
   @persistence(name='calcmod')
   @name(label='计费模型')
-  calc_model!: enum[
+  calc_model! = 'FIXED': enum[
     FIXED: 固定额度计费,
     PERCENTAGE: 纯比例费率,
     HYBRID: 复合计费模式,
@@ -202,11 +202,11 @@ charge_tier<
 
   @persistence(name='tierno')
   @name(label='阶梯档位序号')
-  tier_no!!: int,
+  tier_no!!: sequence,
 
   @persistence(name='minvol')
   @name(label='阶梯下限金额')
-  min_volume!: number(16,2),
+  min_volume: number(16,2),
 
   @persistence(name='maxvol')
   @name(label='阶梯上限金额')
@@ -246,7 +246,7 @@ charge_share<
 
   @persistence(name='targettyp')
   @name(label='受益对象类型')
-  target_type!: enum[
+  target_type! = 'PLATFORM': enum[
     PLATFORM: 平台收益,
     CHANNEL: 通道成本,
     AGENT: 代理商分润,
@@ -277,8 +277,8 @@ charge_plan_aggregate<
 
   @name(label='定价策略集合')
   @conjunction(
-    source_object='charge_rule', source_attribute='policy',
-    target_object='charge_policy', target_attribute='id'
+    source_object='charge_plan', source_attribute='id',
+    target_object='charge_rule', target_attribute='plan'
   )
   policies: &charge_policy(id)[],
   

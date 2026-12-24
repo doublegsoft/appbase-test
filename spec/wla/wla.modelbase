@@ -395,8 +395,8 @@ automated_process_instance_aggregate<
   // )
   // tasks: &automated_process_task(id)[],
   
-  @name(label='流程实例任务', singular='task_instance')
-  task_instances:&task_instance_row(process_instance_id)[],
+  // @name(label='流程实例任务', singular='task_instance')
+  // task_instances:&task_instance_row(process_instance_id)[],
   
   @name(label='流程实例变量', singular='variable')
   variables:&automated_process_variable(automated_process_instance)[],

@@ -8,7 +8,8 @@
 @name(label='流程定义', plural='business_process_definitions')
 @entity
 @revision
-@graph(vertex='business_process_node', edge='business_process_transition',
+@graph(vertex='business_process_node',
+       edge='business_process_transition',
        instance='business_process_instance')
 business_process_definition<
 
